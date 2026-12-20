@@ -254,8 +254,6 @@ let tt;function toast(m,bad){let t=$("#toast");if(!t){t=document.createElement("
 function header(P){
   const now=P&&onClock(P),done=P?P.filter(p=>p.sel).length:0,traded=P?P.filter(p=>p.owner!==p.orig).length:0;
   let h="";
-  if(done&&now)h+=`<div class="clock">${disc(now.owner)}<div><small>On the clock · #${now.no}</small><b>${esc(C(now.owner).name)}</b></div></div>`;
-  else if(done&&!now)h+=`<div class="clock"><div><small>Draft</small><b>Complete</b></div></div>`;
   $("#figs").innerHTML=h;
 }
 function coachSelect(){
@@ -274,9 +272,8 @@ function vOrder(P){
   for(let r=1;r<=D.rounds;r++){
     h+=`<section class="card"><h2>Round ${r}<small>Picks ${(r-1)*n+1}–${r*n}</small></h2>`;
     P.filter(p=>p.round===r).forEach(p=>{
-      const tr=p.owner!==p.orig,cls=["pick",tr?"traded":"",mine&&p.owner===mine?"hl":"",mine&&p.owner!==mine?"dim":"",any&&now&&now.key===p.key?"now":""].join(" ");
-      const sel=adm?`<button class="rec" data-rec="${p.key}"${p.sel?' title="Edit"':""}>${p.sel?esc(p.sel):"Record pick"}</button>`:p.sel?`<span class="sel">${esc(p.sel)}</span>`:`<span class="sel none">–</span>`;
-      h+=`<div class="${cls}"><span class="no">${p.no}</span>${disc(p.owner)}<span class="who"><b>${esc(C(p.owner).name)}</b>${tr?`<span class="via">via ${esc(C(p.orig).name)}</span>`:""}</span>${sel}</div>`;
+      const tr=p.owner!==p.orig,cls=["pick",tr?"traded":"",mine&&p.owner===mine?"hl":"",mine&&p.owner!==mine?"dim":""].join(" ");
+      h+=`<div class="${cls}"><span class="no">${p.no}</span>${disc(p.owner)}<span class="who"><b>${esc(C(p.owner).name)}</b>${tr?`<span class="via">via ${esc(C(p.orig).name)}</span>`:""}</span></div>`;
     });
     h+=`</section>`;
   }
@@ -287,8 +284,8 @@ function vCoaches(P){
   const list=mine?[C(mine),...D.coaches.filter(c=>c.id!==mine)]:D.coaches;
   list.forEach(c=>{
     const has=P.filter(p=>p.owner===c.id),gone=P.filter(p=>p.orig===c.id&&p.owner!==c.id);
-    h+=`<section class="card coach"${c.id===mine?' style="border-color:var(--field)"':""}><div class="top">${disc(c.id)}<div><h2>${esc(c.name)}</h2><p>${esc(c.club)}${c.note?" · "+esc(c.note):""}</p></div><div class="n"><b>${has.filter(p=>!p.sel).length}</b><span>Picks left</span></div></div><div class="chips">`;
-    has.forEach(p=>{const tr=p.orig!==c.id;h+=`<span class="chip${tr?" in":""}${p.sel?" used":""}" title="Round ${p.round}${tr?", from "+esc(C(p.orig).name):""}${p.sel?" · "+esc(p.sel):""}"><b>${p.no}</b><span>R${p.round}${tr?" "+esc(C(p.orig).name):""}</span></span>`});
+    h+=`<section class="card coach"${c.id===mine?' style="border-color:var(--field)"':""}><div class="top">${disc(c.id)}<div><h2>${esc(c.name)}</h2><p>${esc(c.club)}${c.note?" · "+esc(c.note):""}</p></div><div class="n"><b>${has.length}</b><span>Picks</span></div></div><div class="chips">`;
+    has.forEach(p=>{const tr=p.orig!==c.id;h+=`<span class="chip${tr?" in":""}" title="Round ${p.round}${tr?", from "+esc(C(p.orig).name):""}"><b>${p.no}</b><span>R${p.round}${tr?" "+esc(C(p.orig).name):""}</span></span>`});
     h+=`</div>`;
     if(gone.length)h+=`<p class="lost">Traded away: ${gone.map(p=>`<b>#${p.no}</b> (R${p.round}) to ${esc(C(p.owner).name)}`).join(", ")}</p>`;
     h+=`</section>`;
@@ -326,7 +323,6 @@ function bind(){
   const nt=$("#newT");if(nt)nt.onclick=()=>tradeDlg(view);
   const so2=$("#setOrd");if(so2)so2.onclick=()=>ladderDlg(view);
   document.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>go(view,b.dataset.sub));
-  document.querySelectorAll("[data-rec]").forEach(b=>b.onclick=()=>recDlg(b.dataset.rec));
   document.querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>approveReq(+b.dataset.approve));
   document.querySelectorAll("[data-decline]").forEach(b=>b.onclick=()=>declineReq(+b.dataset.decline));
   document.querySelectorAll("[data-undo]").forEach(b=>b.onclick=()=>undoDlg(b.dataset.undo));
@@ -346,15 +342,6 @@ function signInDlg(){
     let u=f.u.value.trim().toLowerCase();if(!u.includes("@"))u+="@drsctracker.com";
     try{await S.auth({email:u,password:f.p.value},"password")}catch(e){throw new Error(e.status===400?"That username or password isn't right.":e.message)}
     dlg.close();render();toast(S.admin()?"Signed in. You can now log trades and picks.":"Signed in, but this login can only view.",!S.admin())});
-}
-function recDlg(k){
-  const p=allPicks().find(x=>x.key===k);
-  open(`<h2>${p.year} pick #${p.no} · ${esc(C(p.owner).name)}</h2><p style="margin:0 0 12px;color:var(--mute);font-size:14px">Round ${p.round}${p.owner!==p.orig?", from "+esc(C(p.orig).name):""}</p>
-  <label class="fld">Player selected<input name="pl" value="${esc(p.sel)}" placeholder="e.g. Harley Reid" autocomplete="off"></label>
-  <div class="acts">${p.sel?`<button class="btn danger" id="clr">Clear pick</button>`:""}<button class="btn" data-close>Cancel</button><button class="btn solid" type="submit">Save</button></div>`,async f=>{
-    const v=f.pl.value.trim();if(!v)throw new Error("Type the player's name.");dlg.close();await save(d=>{d.sel=d.sel||{};d.sel[k]=v},"Pick #"+p.no+" saved")});
-  const c=$("#clr");if(c)c.onclick=async e=>{e.preventDefault();dlg.close();await save(d=>{delete d.sel[k]},"Pick #"+p.no+" cleared")};
-  setTimeout(()=>dlg.querySelector("[name=pl]").focus(),30);
 }
 function orderDlg(y){
   const o=D.years[y].order,opts=sel=>D.coaches.map(c=>`<option value="${c.id}"${c.id===sel?" selected":""}>${esc(c.name)}</option>`).join("");
@@ -378,12 +365,12 @@ function tradeDlg(Y){
     if(!t.sides.some(s=>s.picks.length||s.players.length))throw new Error("Add at least one pick or player.");
     dlg.close();await save(d=>{d.trades=d.trades||[];d.trades.push(t)},"Trade saved");
   });
-  const fill=s=>{const id=f[s].value;let h="";[Y].forEach(y=>{const P=picks(y).filter(p=>p.owner===id&&!p.sel);if(!P.length)return;h+=P.map(p=>`<label><input type="checkbox" value="${p.key}"> #${p.no} · R${p.round}${p.orig!==id?` <span class="via" style="margin:0">via ${esc(C(p.orig).name)}</span>`:""}</label>`).join("")});$("#pl_"+s).innerHTML=h||`<span style="padding:6px;color:var(--mute)">No picks left</span>`};
+  const fill=s=>{const id=f[s].value;let h="";[Y].forEach(y=>{const P=picks(y).filter(p=>p.owner===id);if(!P.length)return;h+=P.map(p=>`<label><input type="checkbox" value="${p.key}"> #${p.no} · R${p.round}${p.orig!==id?` <span class="via" style="margin:0">via ${esc(C(p.orig).name)}</span>`:""}</label>`).join("")});$("#pl_"+s).innerHTML=h||`<span style="padding:6px;color:var(--mute)">No picks left</span>`};
   ["a","b"].forEach(s=>{fill(s);f[s].onchange=()=>fill(s)});
 }
 
 /* ---------- Trade requests from coaches (no login), approved by the commissioner ---------- */
-function pickBoxes(y,id,name){const P=picks(y).filter(p=>p.owner===id&&!p.sel);return P.map(p=>`<label><input type="checkbox" name="${name}" value="${p.key}"> #${p.no} · R${p.round}${p.orig!==id?` <span class="via" style="margin:0">via ${esc(C(p.orig).name)}</span>`:""}</label>`).join("")||`<span style="padding:6px;color:var(--mute)">No picks left</span>`}
+function pickBoxes(y,id,name){const P=picks(y).filter(p=>p.owner===id);return P.map(p=>`<label><input type="checkbox" name="${name}" value="${p.key}"> #${p.no} · R${p.round}${p.orig!==id?` <span class="via" style="margin:0">via ${esc(C(p.orig).name)}</span>`:""}</label>`).join("")||`<span style="padding:6px;color:var(--mute)">No picks left</span>`}
 function requestDlg(y0){
   const opts=(sel,blank)=>(blank?`<option value="">Choose…</option>`:"")+D.coaches.map(c=>`<option value="${c.id}"${c.id===sel?" selected":""}>${esc(c.name)}</option>`).join("");
   const f=open(`<h2>Propose a ${y0} pick trade</h2><p style="margin:0 0 12px;color:var(--mute);font-size:14px">For the ${y0} draft (after the ${y0-1} season). The commissioner checks it before it changes the draft order.</p>
