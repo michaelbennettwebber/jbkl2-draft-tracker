@@ -159,16 +159,16 @@ const ORDER=["duke","whooshka","eccles","tomg","jv","webdog","butler","bell","jb
 const SEED={
   rounds:8,
   coaches:[
-    {id:"duke",name:"Duke",club:"Dockers"},
-    {id:"whooshka",name:"Whooshka",club:"Cats"},
-    {id:"eccles",name:"Eccles",club:"Bombers"},
-    {id:"tomg",name:"Tom G",club:"Blues"},
-    {id:"jv",name:"JV",club:"Lions"},
-    {id:"webdog",name:"Webdog",club:"Bulldogs"},
-    {id:"butler",name:"Butler",club:"Power"},
-    {id:"bell",name:"Bell",club:"Giants"},
-    {id:"jb",name:"JB",club:"Swans"},
-    {id:"mish",name:"Mish",club:"Demons",note:"Commissioner"}
+    {id:"duke",name:"Duke",club:"Dockers",sc:["fremantle dockers","fremantle","dockers"]},
+    {id:"whooshka",name:"Whooshka",club:"Cats",sc:["geelong cats","geelong","whooshka"]},
+    {id:"eccles",name:"Eccles",club:"Bombers",sc:["essendon bombers","essendon","bombers"]},
+    {id:"tomg",name:"Tom G",club:"Blues",sc:["carlton blues","carlton"]},
+    {id:"jv",name:"JV",club:"Lions",sc:["brisbane lions","brisbane"]},
+    {id:"webdog",name:"Webdog",club:"Bulldogs",sc:["western bulldogs","bulldogs"]},
+    {id:"butler",name:"Butler",club:"Power",sc:["port adelaide","adelaide"]},
+    {id:"bell",name:"Bell",club:"Giants",sc:["gws giants","giants"]},
+    {id:"jb",name:"JB",club:"Swans",sc:["sydney swans","sydney","swans"]},
+    {id:"mish",name:"Mish",club:"Demons",note:"Commissioner",sc:["melbourne demons","melbourne","demons","the commissioner"]}
   ],
   // each year: draft order (straight, same every round) and picks already traded before the tracker started
   years:{
@@ -255,9 +255,9 @@ function coachSelect(){
 }
 function vYear(y,P){
   const Y=D.years[y],adm=S.admin();
-  let h=`<div class="subh"><h2>${y} Draft</h2><div class="seg" role="group"><button data-sub="order" aria-pressed="${sub==="order"}">Draft order</button><button data-sub="coaches" aria-pressed="${sub==="coaches"}">Picks by coach</button><button data-sub="trades" aria-pressed="${sub==="trades"}">Trades</button></div>${sub==="trades"?(adm?`<button class="btn solid" id="newT">+ New trade</button>`:""):coachSelect()+(adm?`<button class="btn" id="setOrd">Set ${y} order</button>`:"")}</div>`;
+  let h=`<div class="subh"><h2>${y} Draft</h2><div class="seg" role="group"><button data-sub="order" aria-pressed="${sub==="order"}">Draft order</button><button data-sub="coaches" aria-pressed="${sub==="coaches"}">Picks by coach</button><button data-sub="trades" aria-pressed="${sub==="trades"}">Trades</button></div>${sub==="trades"?(adm?`<button class="btn solid" id="newT">+ New trade</button>`:""):coachSelect()+(adm&&Y.provisional?`<button class="btn" id="setOrd">Update ladder</button>`:"")}</div>`;
   if(sub==="trades")return h+vTrades(y);
-  h+=`<p class="info">Straight draft (no snake): ${Y.order.length} picks a round, ${D.rounds} rounds, ladder 10th to 1st. ${Y.provisional?"Based on the current ladder, so it will change until the "+(y-1)+" season ends. ":""}<span style="color:var(--hi)">Blue</span> = traded pick.</p>`;
+  h+=`<p class="info">Straight draft (no snake): ${Y.order.length} picks a round, ${D.rounds} rounds, ladder 10th to 1st. ${Y.provisional?"Based on the live "+(y-1)+" ladder"+(Y.ladderAt?" as at "+fmtDate(Y.ladderAt):"")+", so it changes until the season ends. ":"Locked in. "}<span style="color:var(--hi)">Blue</span> = traded pick.</p>`;
   return h+(sub==="order"?vOrder(P):vCoaches(P));
 }
 function vOrder(P){
@@ -314,7 +314,7 @@ function bind(){
   const me=$("#me");if(me)me.onchange=()=>{mine=me.value;localStorage.setItem("jbkl2.me",mine);render()};
   const si=$("#si");if(si)si.onclick=signInDlg;const so=$("#so");if(so)so.onclick=()=>S.out();
   const nt=$("#newT");if(nt)nt.onclick=()=>tradeDlg(view);
-  const so2=$("#setOrd");if(so2)so2.onclick=()=>orderDlg(view);
+  const so2=$("#setOrd");if(so2)so2.onclick=()=>ladderDlg(view);
   document.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>go(view,b.dataset.sub));
   document.querySelectorAll("[data-rec]").forEach(b=>b.onclick=()=>recDlg(b.dataset.rec));
   document.querySelectorAll("[data-undo]").forEach(b=>b.onclick=()=>undoDlg(b.dataset.undo));
@@ -349,7 +349,7 @@ function orderDlg(y){
   open(`<h2>Set ${y} draft order</h2><p style="margin:0 0 12px;color:var(--mute);font-size:14px">Pick 1 goes to the coach who finished 10th. The same order repeats every round.</p><div class="two">${o.map((id,i)=>`<label class="fld">Pick ${i+1} (${10-i}${["th","st","nd","rd"][10-i]||"th"} on ladder)<select name="o${i}">${opts(id)}</select></label>`).join("")}</div>
   <div class="acts"><button class="btn" data-close>Cancel</button><button class="btn solid" type="submit">Save order</button></div>`,async f=>{
     const n=o.map((_,i)=>f["o"+i].value);if(new Set(n).size!==n.length)throw new Error("Each coach can only appear once.");
-    dlg.close();await save(d=>{d.years[y].order=n},y+" order saved")});
+    dlg.close();await save(d=>{d.years[y].order=n;d.years[y].ladder=n.slice().reverse();d.years[y].ladderAt=new Date().toISOString()},y+" order saved")});
 }
 function undoDlg(id){
   open(`<h2>Undo this trade?</h2><p style="color:var(--mute);font-size:14px">The picks go back to where they were before it.</p><div class="acts"><button class="btn" data-close>Keep it</button><button class="btn danger" type="submit">Undo trade</button></div>`,async()=>{dlg.close();await save(d=>{d.trades=d.trades.filter(t=>t.id!==id)},"Trade undone")});
@@ -370,6 +370,61 @@ function tradeDlg(Y){
   ["a","b"].forEach(s=>{fill(s);f[s].onchange=()=>fill(s)});
 }
 
+/* ---------- Ladder screenshot -> 2028 order (Tesseract.js, self-hosted in /ocr/) ---------- */
+const OCR=new URL("ocr/",location.href).href;let W8=null;
+function loadJs(src){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>no(new Error("Couldn't load the text reader."));document.head.appendChild(s)})}
+async function ocrWorker(){if(W8)return W8;if(!window.Tesseract)await loadJs(OCR+"tesseract.min.js");
+  W8=await Tesseract.createWorker("eng",1,{workerPath:OCR+"worker.min.js",corePath:OCR,langPath:OCR,gzip:true});
+  await W8.setParameters({tessedit_pageseg_mode:"4",preserve_interword_spaces:"1"});return W8}
+function prepImage(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{
+  const k=im.naturalWidth<1200?2:1,c=document.createElement("canvas");c.width=im.naturalWidth*k;c.height=im.naturalHeight*k;const x=c.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(im,0,0,c.width,c.height);
+  const d=x.getImageData(0,0,c.width,c.height),p=d.data;let dark=0;for(let i=0;i<p.length;i+=4*97)dark+=(p[i]+p[i+1]+p[i+2])<300?1:0;const inv=dark>p.length/4/97/2;
+  for(let i=0;i<p.length;i+=4){let g=.3*p[i]+.59*p[i+1]+.11*p[i+2];if(inv)g=255-g;g=Math.max(0,Math.min(255,(g-40)*1.25));p[i]=p[i+1]=p[i+2]=g}
+  x.putImageData(d,0,0);URL.revokeObjectURL(u);ok(c)};im.onerror=()=>no(new Error("That file isn't an image."));im.src=u})}
+const norm=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+function aliasesOf(c){const s=(SEED.coaches.find(x=>x.id===c.id)||{}).sc||[];return [...s,...(c.sc||[]),...((D.aliases||{})[c.id]||[])].map(norm).filter(a=>a.length>=4)}
+function hit(line,a){return a.length<=3?new RegExp("(^| )"+a.replace(/ /g," ?")+"( |$)").test(line):line.replace(/ /g,"").includes(a.replace(/ /g,""))}
+function readLadder(lines){ // lines top to bottom -> {ladder:[ids best->worst or null], rows:[text]}
+  const found=[],used=new Set();
+  lines.forEach((t,li)=>{const n=norm(t);if(!n||/keeper league|jbkl/.test(n))return;
+    let best=null,bl=0;D.coaches.forEach(c=>{if(used.has(c.id))return;aliasesOf(c).forEach(a=>{if(a.length>bl&&hit(n,a)){best=c.id;bl=a.length}})});
+    if(best){used.add(best);found.push({id:best,text:t.trim(),i:li})}});
+  // SuperCoach shows the ladder position in a badge on the next line ("1 Jordan"): use it when it's there
+  found.forEach(f=>{for(let j=f.i+1;j<=f.i+2&&j<lines.length;j++){const m=String(lines[j]).trim().match(/^\[?(\d{1,2})\]?\b/);if(m&&+m[1]>=1&&+m[1]<=D.coaches.length){f.rank=+m[1];break}}});
+  const ranks=found.map(f=>f.rank);if(ranks.every(Boolean)&&new Set(ranks).size===ranks.length)found.sort((a,b)=>a.rank-b.rank);
+  // rows that look like ladder rows ("1 Team name ...") give text for coaches not matched yet
+  const rows=[];lines.forEach(t=>{const m=t.trim().match(/^(\d{1,2})[\s.)|:-]+(.{3,})/);if(m&&+m[1]>=1&&+m[1]<=D.coaches.length&&!rows[+m[1]-1])rows[+m[1]-1]=m[2].trim()});
+  return{found,rows};
+}
+/* overlapping screenshots: slot each team found in a later shot in after the team above it */
+function mergeLadder(a,b){const out=a.found.slice();b.found.forEach((f,i)=>{if(out.some(x=>x.id===f.id))return;let at=0;for(let j=i-1;j>=0;j--){const k=out.findIndex(x=>x.id===b.found[j].id);if(k>=0){at=k+1;break}}out.splice(at,0,f)});
+  return{found:out,rows:a.rows.length>=b.rows.length?a.rows:b.rows}}
+function ladderDlg(y){
+  const f=open(`<h2>Update ${y} ladder</h2><p style="margin:0 0 12px;color:var(--mute);font-size:14px">Upload or paste screenshots of the SuperCoach league ladder. If it takes two screenshots to show all ${D.coaches.length} teams, add both at once. The ${y} draft order is the ladder reversed: 10th picks first.</p>
+  <label class="fld">Ladder screenshot<input type="file" name="shot" accept="image/*" multiple></label><p id="lstat" style="font-size:14px;color:var(--mute);min-height:20px"></p>
+  <div class="acts"><button class="btn" data-close>Cancel</button><button class="btn" id="manual">Edit by hand</button><button class="btn solid" type="submit" disabled hidden>Save</button></div>`,async()=>{});
+  $("#manual").onclick=e=>{e.preventDefault();dlg.close();orderDlg(y)};
+  const run=async files=>{const st=$("#lstat");try{st.textContent="Reading the ladder… (first time takes a few seconds)";
+    const w=await ocrWorker();let res=null;
+    for(const file of files){const r=await w.recognize(await prepImage(file));const one=readLadder(r.data.text.split("\n"));res=res?mergeLadder(res,one):one}dlg.close();confirmLadder(y,res)}catch(err){st.textContent=err.message||"Couldn't read that image."}};
+  f.shot.onchange=()=>{if(f.shot.files.length)run([...f.shot.files])};
+  const onPaste=e=>{const it=[...(e.clipboardData||{}).items||[]].find(i=>i.type.startsWith("image/"));if(it&&dlg.open){e.preventDefault();run([it.getAsFile()])}};
+  document.addEventListener("paste",onPaste);dlg.addEventListener("close",()=>document.removeEventListener("paste",onPaste),{once:true});
+}
+function confirmLadder(y,res){
+  const n=D.coaches.length,lad=res.found.map(x=>x.id),miss=D.coaches.filter(c=>!lad.includes(c.id)).map(c=>c.id);
+  const cur=D.years[y].ladder||D.years[y].order.slice().reverse(),fill=lad.concat(cur.filter(id=>miss.includes(id))).slice(0,n);
+  const txt=i=>{const fnd=res.found[i];return fnd?fnd.text:(res.rows[i]||"")};
+  const opts=sel=>D.coaches.map(c=>`<option value="${c.id}"${c.id===sel?" selected":""}>${esc(c.name)}</option>`).join("");
+  const ok=lad.length===n;
+  open(`<h2>Check the ${y} ladder</h2><p style="margin:0 0 12px;font-size:14px;color:${ok?"var(--up)":"var(--down)"}">${ok?`Found all ${n} coaches. Check the order, then save.`:`Found ${lad.length} of ${n} coaches. Fix the rows marked "not found", then save. Next time those names will be recognised.`}</p>
+  <div style="display:flex;flex-direction:column;gap:6px">${fill.map((id,i)=>`<div style="display:grid;grid-template-columns:34px 1fr 1fr;gap:10px;align-items:center"><b class="bb" style="font-size:24px;text-align:center">${i+1}</b><select name="l${i}" style="width:100%">${opts(id)}</select><span style="font-size:12px;color:${i<lad.length?"var(--mute)":"var(--down)"};overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(txt(i))}">${i<lad.length?"Read: "+esc(txt(i)):"Not found"+(txt(i)?": "+esc(txt(i)):"")}</span></div>`).join("")}</div>
+  <p style="font-size:13px;color:var(--mute);margin:12px 0 0">1 = top of the ladder. Pick 1 in ${y} goes to ${n}th.</p>
+  <div class="acts"><button class="btn" data-close>Cancel</button><button class="btn solid" type="submit">Save ladder</button></div>`,async f=>{
+    const L=fill.map((_,i)=>f["l"+i].value);if(new Set(L).size!==L.length)throw new Error("Each coach can only appear once.");
+    const learn={};L.forEach((id,i)=>{const t=txt(i);if(t&&!aliasesOf(C(id)).some(a=>hit(norm(t),a))){const clean=t.replace(/^\d{1,2}[\s.)|:-]+/,"").replace(/[\s\d.%-]+$/,"").trim();if(clean.length>=3)(learn[id]=learn[id]||[]).push(clean)}});
+    dlg.close();await save(d=>{d.years[y].ladder=L;d.years[y].order=L.slice().reverse();d.years[y].ladderAt=new Date().toISOString();d.aliases=d.aliases||{};Object.entries(learn).forEach(([id,a])=>{d.aliases[id]=(d.aliases[id]||[]).concat(a)})},y+" order updated from the ladder")});
+}
 /* phone bottom bar shrinks while scrolling down, grows back on scroll up or when scrolling stops */
 (()=>{const nv=document.querySelector("nav");let ly=scrollY,tm;addEventListener("scroll",()=>{const y=scrollY,d=y-ly;ly=y;if(Math.abs(d)<3)return;nv.classList.toggle("mini",d>0&&y>40);clearTimeout(tm);tm=setTimeout(()=>nv.classList.remove("mini"),700)},{passive:true})})();
 /* ---------- Start ---------- */
