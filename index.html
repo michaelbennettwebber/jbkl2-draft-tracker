@@ -421,7 +421,7 @@ function vTrades(y){
   if(Q.length){h+=`<h3 style="font-size:24px;margin:0 0 10px">Awaiting approval</h3>`;Q.forEach(r=>{const t=r.data;h+=`<section class="card pend" style="margin-bottom:14px"><div class="tmeta"><span>Proposed by ${esc(C(t.by).name)} · ${fmtDate(r.created_at)}</span>${adm?`<span style="display:flex;gap:14px"><button class="link" data-decline="${r.id}" style="color:var(--down)">Decline</button><button class="btn solid" data-approve="${r.id}" style="min-height:34px">Approve</button></span>`:`<span style="color:#ffcf5a">Waiting for the commissioner</span>`}</div><div class="trade">${side(t.sides[1],t.sides[0])}<span class="sw">⇄</span>${side(t.sides[0],t.sides[1])}</div>${t.note?`<p class="tnote">${esc(t.note)}</p>`:""}</section>`});h+=`<h3 style="font-size:24px;margin:18px 0 10px">Approved trades</h3>`}
   if(!T.length)return h+`<p class="empty">No ${y} trades logged yet.</p>`;
   T.forEach(t=>{const i=t===last?0:1;
-    h+=`<section class="card" style="margin-bottom:14px"><div class="tmeta"><span>${fmtDate(t.date)}</span>${adm&&i===0?`<button class="link" data-undo="${t.id}">Undo this trade</button>`:""}</div><div class="trade">${side(t.sides[1],t.sides[0])}<span class="sw">⇄</span>${side(t.sides[0],t.sides[1])}</div>${t.note?`<p class="tnote">${esc(t.note)}</p>`:""}</section>`;
+    h+=`<section class="card" style="margin-bottom:14px"><div class="tmeta"><span>${fmtDate(t.date)}</span>${adm?`<button class="link" data-undo="${t.id}">Reverse trade</button>`:""}</div><div class="trade">${side(t.sides[1],t.sides[0])}<span class="sw">⇄</span>${side(t.sides[0],t.sides[1])}</div>${t.note?`<p class="tnote">${esc(t.note)}</p>`:""}</section>`;
   });
   return h;
 }
@@ -474,7 +474,14 @@ function orderDlg(y){
     dlg.close();await save(d=>{d.years[y].order=n;d.years[y].ladder=n.slice().reverse();d.years[y].ladderAt=new Date().toISOString()},y+" order saved")});
 }
 function undoDlg(id){
-  open(`<h2>Undo this trade?</h2><p style="color:var(--mute);font-size:14px">The picks go back to where they were before it.</p><div class="acts"><button class="btn" data-close>Keep it</button><button class="btn danger" type="submit">Undo trade</button></div>`,async()=>{dlg.close();await save(d=>{d.trades=d.trades.filter(t=>t.id!==id)},"Trade undone")});
+  open(`<h2>Reverse this trade?</h2><p style="color:var(--mute);font-size:14px">The picks go back to the coaches who had them before the trade, and it's removed from Approved trades.</p><div class="acts"><button class="btn" data-close>Keep it</button><button class="btn danger" type="submit">Reverse trade</button></div>`,async()=>{dlg.close();await save(d=>{
+    const rest=(d.trades||[]).filter(t=>t.id!==id);if(rest.length===(d.trades||[]).length)throw new Error("That trade has already been reversed.");
+    // check every later trade still works without this one (each coach must still own the picks they gave)
+    const own={};Object.keys(d.years).forEach(y=>{const Y=d.years[y];Y.order.forEach(c=>{for(let r=1;r<=d.rounds;r++)own[y+"-"+r+"-"+c]=c});Object.entries(Y.base||{}).forEach(([k,v])=>{own[y+"-"+k]=v})});
+    const A=allPicks();
+    for(const t of rest){for(const [i,sd] of t.sides.entries()){for(const k of (sd.picks||[])){if(own[k]!==sd.coach){const p=A.find(x=>x.key===k);throw new Error(`Can't reverse it: ${p?"pick #"+p.no:"a pick"} was traded on again on ${fmtDate(t.date)}. Reverse that trade first.`)}}}
+      t.sides.forEach((sd,i)=>(sd.picks||[]).forEach(k=>{own[k]=t.sides[1-i].coach}))}
+    d.trades=rest},"Trade reversed")});
 }
 function tradeDlg(Y){
   const opts=sel=>D.coaches.map(c=>`<option value="${c.id}"${c.id===sel?" selected":""}>${esc(c.name)}</option>`).join("");
