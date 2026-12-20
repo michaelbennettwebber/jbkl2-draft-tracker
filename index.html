@@ -213,6 +213,8 @@ const $=s=>document.querySelector(s),esc=s=>String(s==null?"":s).replace(/[&<>"]
 
 /* ---------- Model ---------- */
 const C=id=>D.coaches.find(c=>c.id===id)||{id,name:id,club:""};
+const CLUBFULL={Dockers:"Fremantle Dockers",Cats:"Geelong Cats",Bombers:"Essendon Bombers",Blues:"Carlton Blues",Lions:"Brisbane Lions",Bulldogs:"Western Bulldogs",Power:"Port Adelaide Power",Giants:"GWS Giants",Swans:"Sydney Swans",Demons:"Melbourne Demons"};
+const clubName=c=>CLUBFULL[c.club]||c.club;
 const YEARS=()=>Object.keys(D.years).sort();
 function owners(){
   const own={};
@@ -230,7 +232,7 @@ const OPEN_YEAR=()=>YEARS().filter(y=>D.years[y].provisional).pop()||YEARS().pop
 const tYear=t=>t.year||((t.sides.flatMap(s=>s.picks||[])[0]||"").split("-")[0]);
 const tradesFor=y=>(D.trades||[]).filter(t=>tYear(t)===y);
 const onClock=P=>P.find(p=>!p.sel);
-const disc=id=>{const c=C(id);return `<span class="disc" style="background:${GUERN[c.club]||"#555"}" title="${esc(c.club)}"></span>`};
+const disc=id=>{const c=C(id);return `<span class="disc" style="background:${GUERN[c.club]||"#555"}" title="${esc(clubName(c))}"></span>`};
 const fmtDate=s=>s?new Date(s).toLocaleDateString("en-AU",{day:"numeric",month:"short",year:"numeric"}):"";
 
 /* ---------- Supabase (shared league data, commissioner edits) ---------- */
@@ -305,7 +307,7 @@ function vCoaches(P){
   const list=mine?[C(mine),...D.coaches.filter(c=>c.id!==mine)]:D.coaches;
   list.forEach(c=>{
     const has=P.filter(p=>p.owner===c.id),gone=P.filter(p=>p.orig===c.id&&p.owner!==c.id);
-    h+=`<section class="card coach"${c.id===mine?' style="border-color:var(--field)"':""}><div class="top">${disc(c.id)}<div><h2>${esc(c.name)}</h2><p>${esc(c.club)}${c.note?" · "+esc(c.note):""}</p></div><div class="n"><b>${has.length}</b><span>Picks</span></div></div><div class="chips">`;
+    h+=`<section class="card coach"${c.id===mine?' style="border-color:var(--field)"':""}><div class="top">${disc(c.id)}<div><h2>${esc(c.name)}</h2><p>${esc(clubName(c))}${c.note?" · "+esc(c.note):""}</p></div><div class="n"><b>${has.length}</b><span>Picks</span></div></div><div class="chips">`;
     has.forEach(p=>{const tr=p.orig!==c.id;h+=`<span class="chip${tr?" in":""}" title="Round ${p.round}${tr?", from "+esc(C(p.orig).name):""}"><b>${p.no}</b><span>R${p.round}${tr?" "+esc(C(p.orig).name):""}</span></span>`});
     h+=`</div>`;
     const got=has.filter(p=>p.orig!==c.id);
