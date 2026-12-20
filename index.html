@@ -261,7 +261,7 @@ function coachSelect(){
 }
 function vYear(y,P){
   const Y=D.years[y],adm=S.admin();
-  let h=`<div class="subh"><h2>${y} Draft</h2><span style="font-size:13px;color:var(--mute);margin-left:-8px">after the ${y-1} season</span><div class="seg" role="group"><button data-sub="order" aria-pressed="${sub==="order"}">Draft order</button><button data-sub="coaches" aria-pressed="${sub==="coaches"}">Picks by coach</button><button data-sub="trades" aria-pressed="${sub==="trades"}">Trades${REQ.filter(r=>r.year===y).length?` <span class="badge">${REQ.filter(r=>r.year===y).length}</span>`:""}</button></div>${sub==="trades"?(adm?`<button class="btn solid" id="newT">+ New trade</button>`:""):coachSelect()+(adm&&Y.provisional?`<button class="btn" id="setOrd">Update ladder</button>`:"")}</div>`;
+  let h=`<div class="subh"><h2>${y} Draft</h2><div class="seg" role="group"><button data-sub="order" aria-pressed="${sub==="order"}">Draft order</button><button data-sub="coaches" aria-pressed="${sub==="coaches"}">Picks by coach</button><button data-sub="trades" aria-pressed="${sub==="trades"}">Trades${REQ.filter(r=>r.year===y).length?` <span class="badge">${REQ.filter(r=>r.year===y).length}</span>`:""}</button></div>${sub==="trades"?(adm?`<button class="btn solid" id="newT">+ New trade</button>`:""):coachSelect()+(adm&&Y.provisional?`<button class="btn" id="setOrd">Update ladder</button>`:"")}</div>`;
   if(sub==="trades")return h+vTrades(y);
   h+=`<p class="info">Straight draft (no snake): ${Y.order.length} picks a round, ${D.rounds} rounds, ladder 10th to 1st. ${Y.provisional?"Based on the live "+(y-1)+" ladder"+(Y.ladderAt?" as at "+fmtDate(Y.ladderAt):"")+", so it changes until the season ends. ":"Locked in. "}<span style="color:var(--hi)">Blue</span> = traded pick.</p>`;
   return h+(sub==="order"?vOrder(P):vCoaches(P));
@@ -295,7 +295,7 @@ function vCoaches(P){
 function pickLabel(k,A){const p=A.find(x=>x.key===k);if(!p)return esc(k);return `Pick #${p.no} <span>(R${p.round}, ${esc(C(p.orig).name)}'s)</span>`}
 function vTrades(y){
   const adm=S.admin(),all=D.trades||[],last=all[all.length-1],T=tradesFor(y).reverse(),A=allPicks();
-  let h=`<p class="info">Trades for the ${y} draft (after the ${y-1} season), newest first.${y===OPEN_YEAR()?" Coaches can propose a pick trade with the + button; it shows here until the commissioner approves it.":" This draft is locked in, so coaches can't propose trades for it."}</p>`;
+  let h=`<p class="info">Trades for the ${y} draft, newest first.${y===OPEN_YEAR()?" Coaches can propose a pick trade with the + button; it shows here until the commissioner approves it.":" This draft is locked in, so coaches can't propose trades for it."}</p>`;
   const side=(s,o)=>{const it=[...(s.picks||[]).map(k=>"<li>"+pickLabel(k,A)+"</li>"),...(s.players||[]).map(n=>"<li>"+esc(n)+"</li>")];return `<div class="side"><h3>${disc(o.coach)}${esc(C(o.coach).name)} gets</h3><ul>${it.join("")||"<li><span>Nothing</span></li>"}</ul></div>`};
   const Q=REQ.filter(r=>r.year===y);
   if(Q.length){h+=`<h3 style="font-size:24px;margin:0 0 10px">Awaiting approval</h3>`;Q.forEach(r=>{const t=r.data;h+=`<section class="card pend" style="margin-bottom:14px"><div class="tmeta"><span>Proposed by ${esc(C(t.by).name)} · ${fmtDate(r.created_at)}</span>${adm?`<span style="display:flex;gap:14px"><button class="link" data-decline="${r.id}" style="color:var(--down)">Decline</button><button class="btn solid" data-approve="${r.id}" style="min-height:34px">Approve</button></span>`:`<span style="color:#ffcf5a">Waiting for the commissioner</span>`}</div><div class="trade">${side(t.sides[1],t.sides[0])}<span class="sw">⇄</span>${side(t.sides[0],t.sides[1])}</div>${t.note?`<p class="tnote">${esc(t.note)}</p>`:""}</section>`});h+=`<h3 style="font-size:24px;margin:18px 0 10px">Approved trades</h3>`}
@@ -373,7 +373,7 @@ function tradeDlg(Y){
 function pickBoxes(y,id,name){const P=picks(y).filter(p=>p.owner===id);return P.map(p=>`<label><input type="checkbox" name="${name}" value="${p.key}"> #${p.no} · R${p.round}${p.orig!==id?` <span class="via" style="margin:0">via ${esc(C(p.orig).name)}</span>`:""}</label>`).join("")||`<span style="padding:6px;color:var(--mute)">No picks left</span>`}
 function requestDlg(y0){
   const opts=(sel,blank)=>(blank?`<option value="">Choose…</option>`:"")+D.coaches.map(c=>`<option value="${c.id}"${c.id===sel?" selected":""}>${esc(c.name)}</option>`).join("");
-  const f=open(`<h2>Propose a ${y0} pick trade</h2><p style="margin:0 0 12px;color:var(--mute);font-size:14px">For the ${y0} draft (after the ${y0-1} season). The commissioner checks it before it changes the draft order.</p>
+  const f=open(`<h2>Propose a ${y0} pick trade</h2><p style="margin:0 0 12px;color:var(--mute);font-size:14px">The commissioner checks it before it changes the draft order.</p>
   <input type="hidden" name="yr" value="${y0}">
   <div class="two"><div><label class="fld">You are<select name="a">${opts(mine,!mine)}</select></label><div class="fld">Picks you give<div class="plist" id="rq_a"></div></div></div>
   <div><label class="fld">Trading with<select name="b">${opts("",true)}</select></label><div class="fld">Picks you get<div class="plist" id="rq_b"></div></div></div></div>
