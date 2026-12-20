@@ -402,17 +402,18 @@ function undoDlg(id){
 function tradeDlg(Y){
   const opts=sel=>D.coaches.map(c=>`<option value="${c.id}"${c.id===sel?" selected":""}>${esc(c.name)}</option>`).join("");
   const a0=mine||D.coaches[0].id,b0=D.coaches.find(c=>c.id!==a0).id;
-  const f=open(`<h2>New ${Y} trade</h2><div class="two">${["a","b"].map((s,i)=>`<div><label class="fld">Coach<select name="${s}">${opts(i?b0:a0)}</select></label><div class="fld">Picks they give<div class="plist" id="pl_${s}"></div></div><label class="fld">Players they give (one per line)<textarea name="${s}p" rows="2"></textarea></label></div>`).join("")}</div>
+  const f=open(`<h2>New ${Y} trade</h2><div class="two">${["a","b"].map((s,i)=>`<div><label class="fld">Coach<select name="${s}">${opts(i?b0:a0)}</select></label><div class="fld">Picks they give<div class="plist" id="pl_${s}"></div></div></div>`).join("")}</div>
   <div class="two"><label class="fld">Date<input type="date" name="dt" value="${new Date().toLocaleDateString("en-CA")}"></label><label class="fld">Note (optional)<input name="nt" autocomplete="off"></label></div>
-  <div class="acts"><button class="btn" data-close>Cancel</button><button class="btn solid" type="submit">Save trade</button></div>`,async f=>{
+  <div class="acts"><button class="btn" data-close>Cancel</button><button class="btn solid" type="submit" disabled>Save trade</button></div>`,async f=>{
     const A=f.a.value,B=f.b.value;if(A===B)throw new Error("Pick two different coaches.");
-    const side=(s,id)=>({coach:id,picks:[...f.querySelectorAll(`#pl_${s} input:checked`)].map(x=>x.value),players:f[s+"p"].value.split(/\n|,/).map(x=>x.trim()).filter(Boolean)});
+    const side=(s,id)=>({coach:id,picks:[...f.querySelectorAll(`#pl_${s} input:checked`)].map(x=>x.value),players:[]});
     const t={id:"t"+Date.now().toString(36),year:Y,date:f.dt.value||new Date().toISOString().slice(0,10),note:f.nt.value.trim(),sides:[side("a",A),side("b",B)]};
-    if(!t.sides.some(s=>s.picks.length||s.players.length))throw new Error("Add at least one pick or player.");
+    if(!t.sides[0].picks.length||t.sides[0].picks.length!==t.sides[1].picks.length)throw new Error("Tick the same number of picks each way.");
     dlg.close();await save(d=>{d.trades=d.trades||[];d.trades.push(t)},"Trade saved");
   });
   const fill=s=>{const id=f[s].value;let h="";[Y].forEach(y=>{const P=picks(y).filter(p=>p.owner===id);if(!P.length)return;h+=P.map(p=>`<label><input type="checkbox" value="${p.key}"> #${p.no} · R${p.round}${p.orig!==id?` <span class="via" style="margin:0">via ${esc(C(p.orig).name)}</span>`:""}</label>`).join("")});$("#pl_"+s).innerHTML=h||`<span style="padding:6px;color:var(--mute)">No picks left</span>`};
-  ["a","b"].forEach(s=>{fill(s);f[s].onchange=()=>fill(s)});
+  const chk=()=>{const a=f.querySelectorAll("#pl_a input:checked").length,b=f.querySelectorAll("#pl_b input:checked").length;f.querySelector("[type=submit]").disabled=!(a>0&&a===b&&f.a.value!==f.b.value)};
+  f.addEventListener("change",chk);["a","b"].forEach(s=>{fill(s);f[s].onchange=()=>{fill(s);chk()}});chk();
 }
 
 /* ---------- Trade requests from coaches (no login), approved by the commissioner ---------- */
@@ -424,7 +425,7 @@ function requestDlg(y0){
   <div class="two"><div><label class="fld">You are<select name="a">${opts(mine,!mine)}</select></label><div class="fld">Picks you give<div class="plist" id="rq_a"></div></div></div>
   <div><label class="fld">Trading with<select name="b">${opts("",true)}</select></label><div class="fld">Picks you get<div class="plist" id="rq_b"></div></div></div></div>
   <label class="fld">Note (optional)<input name="nt" autocomplete="off" maxlength="200"></label>
-  <p id="rqCount" style="font-size:13px;color:var(--mute);margin:0 0 4px">Pick the same number of picks each way (1 for 1, 2 for 2…).</p>
+  <p id="rqCount" style="font-size:13px;color:var(--mute);margin:0 0 4px">Tick the same number of picks each way (1 for 1, 2 for 2…).</p>
   <div class="acts"><button class="btn" data-close>Cancel</button><button class="btn solid" type="submit" disabled>Send for approval</button></div>`,async f=>{
     const y=f.yr.value,A=f.a.value,B=f.b.value;if(!A||!B)throw new Error("Choose both coaches.");if(A===B)throw new Error("Choose two different coaches.");
     const pa=[...f.querySelectorAll("#rq_a input:checked")].map(x=>x.value),pb=[...f.querySelectorAll("#rq_b input:checked")].map(x=>x.value);
@@ -433,13 +434,14 @@ function requestDlg(y0){
     const r=await fetch(SB_URL+"/rest/v1/trade_requests",{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({year:y,data})});
     if(!r.ok)throw new Error(r.status===404?"Trade requests aren't set up yet. Tell the commissioner.":"Couldn't send it ("+r.status+"). Try again.");
     localStorage.setItem("jbkl2.me",A);mine=A;dlg.close();await pullReq();go(y,"trades");toast("Sent to the commissioner for approval")});
-  const fill=()=>{const y=f.yr.value;$("#rq_a").innerHTML=f.a.value?pickBoxes(y,f.a.value,"pa"):`<span style="padding:6px;color:var(--mute)">Choose yourself first</span>`;$("#rq_b").innerHTML=f.b.value?pickBoxes(y,f.b.value,"pb"):`<span style="padding:6px;color:var(--mute)">Choose a coach</span>`};
+  const fillA=()=>{$("#rq_a").innerHTML=f.a.value?pickBoxes(f.yr.value,f.a.value,"pa"):`<span style="padding:6px;color:var(--mute)">Choose yourself first</span>`};
+  const fillB=()=>{$("#rq_b").innerHTML=f.b.value?pickBoxes(f.yr.value,f.b.value,"pb"):`<span style="padding:6px;color:var(--mute)">Choose a coach</span>`};
   const check=()=>{const na=f.querySelectorAll("#rq_a input:checked").length,nb=f.querySelectorAll("#rq_b input:checked").length,ok=na>0&&na===nb,el=$("#rqCount");
     f.querySelector("[type=submit]").disabled=!ok||!f.a.value||!f.b.value||f.a.value===f.b.value;
     el.style.color=ok?"var(--up)":(na||nb)?"#ffcf5a":"var(--mute)";
-    el.textContent=ok?`${na} for ${nb}: ready to send.`:(na||nb)?`You give ${na}, you get ${nb}. It has to be the same number each way.`:"Pick the same number of picks each way (1 for 1, 2 for 2…).";};
+    el.textContent=ok?`${na} for ${nb}: ready to send.`:(na||nb)?`You give ${na}, you get ${nb}. Match them up to send.`:"Tick the same number of picks each way (1 for 1, 2 for 2…).";};
   f.addEventListener("change",check);
-  f.a.onchange=f.b.onchange=()=>{fill();check()};fill();check();
+  f.a.onchange=()=>{fillA();check()};f.b.onchange=()=>{fillB();check()};fillA();fillB();check();
 }
 async function delReq(id){const at=await S.token();const r=await fetch(SB_URL+"/rest/v1/trade_requests?id=eq."+id,{method:"DELETE",headers:{apikey:SB_KEY,Authorization:"Bearer "+at}});if(!r.ok)throw new Error("Couldn't remove the request ("+r.status+").");REQ=REQ.filter(x=>x.id!==id)}
 async function approveReq(id){const q=REQ.find(x=>x.id===id);if(!q)return;const t=q.data,own=owners();
