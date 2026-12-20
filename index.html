@@ -330,7 +330,7 @@ function render(){
   h+=vYear(view,P);
   $("#view").innerHTML=h;
   $("#upd").textContent=D.updated?"Last updated "+new Date(D.updated).toLocaleString("en-AU",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"Draft order as at Dec 2026";
-  $("#acct").innerHTML=S.s?`Signed in as ${esc((S.s.email||"").replace("@drsctracker.com",""))}${S.admin()?"":" (view only)"} · <button class="link" id="so">Sign out</button>`:`<button class="link" id="si">Commissioner sign in</button>`;
+  $("#acct").innerHTML=S.s?`Signed in as ${esc((S.s.email||"").replace("@drsctracker.com",""))}${S.admin()?"":" (view only)"} · <button class="link" id="so">Sign out</button>`:`<button class="link" id="si">Admin</button>`;
   bind();
 }
 function go(v,s){view=v;if(s)sub=s;history.replaceState(null,"","#"+view+"/"+sub);render()}
@@ -356,7 +356,7 @@ function open(html,onSubmit){dlg.innerHTML=`<form method="dialog">${html}<p clas
   f.onsubmit=async e=>{e.preventDefault();const m=$("#dmsg");m.className="msg";const btn=f.querySelector("[type=submit]");btn.disabled=true;try{await onSubmit(f,m)}catch(err){m.textContent=err.message}btn.disabled=false};
   return f}
 function signInDlg(){
-  open(`<h2>Commissioner sign in</h2><p style="margin:0 0 14px;color:var(--mute);font-size:14px">Everyone can view the tracker. Sign in to log trades and draft picks. Use your webdogsplanner login.</p>
+  open(`<h2>Admin sign in</h2><p style="margin:0 0 14px;color:var(--mute);font-size:14px">Everyone can view the tracker. Sign in to log trades and draft picks. Use your webdogsplanner login.</p>
   <label class="fld">Username<input name="u" autocomplete="username" required></label><label class="fld">Password<input name="p" type="password" autocomplete="current-password" required></label>
   <div class="acts"><button class="btn" data-close>Cancel</button><button class="btn solid" type="submit">Sign in</button></div>`,async f=>{
     let u=f.u.value.trim().toLowerCase();if(!u.includes("@"))u+="@drsctracker.com";
