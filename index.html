@@ -216,7 +216,7 @@ const ADMINS=["mwebber@drsctracker.com"];
 const SB_URL="https://rfmpwppekluowtywuvrd.supabase.co",SB_KEY="sb_publishable_ik_mI1R47WyjiVh7lHICww_0XmH86A-",DOC="jbkl2",CACHE="jbkl2.cache2";
 
 let D=JSON.parse(JSON.stringify(SEED)),remoteOK=null,mine=localStorage.getItem("jbkl2.me")||"";
-let [view,sub]=(location.hash.slice(1)||"2027").split("/");
+let view="2027",sub="order";history.replaceState(null,"",location.pathname+location.search); // always open on 2027 draft order
 if(!["2027","2028"].includes(view))view="2027";
 if(!["order","coaches","trades"].includes(sub))sub="order";
 const $=s=>document.querySelector(s),esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -299,8 +299,8 @@ function vYear(y,P){
   h+=`<p class="info">Straight draft (no snake): ${Y.order.length} picks a round, ${D.rounds} rounds, ladder 10th to 1st. ${Y.provisional?"Based on the live "+(y-1)+" ladder"+(Y.ladderAt?" as at "+fmtDate(Y.ladderAt):"")+", so it changes until the season ends. ":"Locked in. "}<span style="color:var(--hi)">Blue</span> = traded pick.</p>`;
   return h+(sub==="order"?vOrder(P):vCoaches(P));
 }
-let OPENR=null;try{OPENR=JSON.parse(localStorage.getItem("jbkl2.open")||"null")}catch(e){}
-const isOpen=r=>OPENR?OPENR.includes(r):(!matchMedia("(max-width:600px)").matches||r===1);
+let OPENR=[]; // all rounds start collapsed on every load
+const isOpen=r=>OPENR.includes(r);
 function vOrder(P){
   const n=P.length/D.rounds;
   let h=`<div class="bar" style="margin:-6px 0 12px"><button class="link" id="expAll">Expand all</button><button class="link" id="colAll">Collapse all</button></div><div class="grid">`;
@@ -361,7 +361,7 @@ function bind(){
   const nt=$("#newT");if(nt)nt.onclick=()=>tradeDlg(view);
   const so2=$("#setOrd");if(so2)so2.onclick=()=>ladderDlg(view);
   document.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>go(view,b.dataset.sub));
-  const saveOpen=()=>{OPENR=[...document.querySelectorAll("details.rnd[open]")].map(d=>+d.dataset.r);localStorage.setItem("jbkl2.open",JSON.stringify(OPENR))};
+  const saveOpen=()=>{OPENR=[...document.querySelectorAll("details.rnd[open]")].map(d=>+d.dataset.r)};
   document.querySelectorAll("details.rnd").forEach(d=>d.addEventListener("toggle",saveOpen));
   const ea=$("#expAll"),ca=$("#colAll");if(ea)ea.onclick=()=>{document.querySelectorAll("details.rnd").forEach(d=>d.open=true);saveOpen()};if(ca)ca.onclick=()=>{document.querySelectorAll("details.rnd").forEach(d=>d.open=false);saveOpen()};
   document.querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>approveReq(+b.dataset.approve));
