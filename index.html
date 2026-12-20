@@ -122,6 +122,15 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-bet
  .pick{grid-template-columns:38px 24px 1fr auto;gap:8px}.disc{width:24px;height:24px}
  .sel{font-size:13px;max-width:120px}
 }
+@media (max-width:600px){
+ nav{position:fixed;top:auto;left:16px;right:16px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:50;background:rgba(28,28,30,.82);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border:1px solid rgba(255,255,255,.14);border-radius:999px;box-shadow:0 8px 28px rgba(0,0,0,.5);transition:left .25s ease,right .25s ease}
+ nav .wrap{padding:4px;gap:2px;max-width:none}
+ nav .tab{flex:1 1 0;min-height:48px;border:0;border-radius:999px;color:#e4e5e8;font-size:22px;transition:min-height .25s ease}
+ nav.mini{left:60px;right:60px}
+ nav.mini .tab{min-height:38px;font-size:19px}
+ footer{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+ #toast{bottom:calc(80px + env(safe-area-inset-bottom))!important}
+}
 </style>
 </head>
 <body>
@@ -361,6 +370,8 @@ function tradeDlg(Y){
   ["a","b"].forEach(s=>{fill(s);f[s].onchange=()=>fill(s)});
 }
 
+/* phone bottom bar shrinks while scrolling down, grows back on scroll up or when scrolling stops */
+(()=>{const nv=document.querySelector("nav");let ly=scrollY,tm;addEventListener("scroll",()=>{const y=scrollY,d=y-ly;ly=y;if(Math.abs(d)<3)return;nv.classList.toggle("mini",d>0&&y>40);clearTimeout(tm);tm=setTimeout(()=>nv.classList.remove("mini"),700)},{passive:true})})();
 /* ---------- Start ---------- */
 S.load();render();
 pull().then(render);
