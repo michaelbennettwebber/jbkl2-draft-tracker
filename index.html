@@ -52,6 +52,13 @@ select{min-height:42px;border:1px solid var(--line);border-radius:10px;backgroun
 .disc{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background-color:#555}
 .pick{display:grid;grid-template-columns:44px 28px 1fr auto;gap:10px;align-items:center;padding:7px 4px;border-top:1px solid var(--line)}
 .pick:first-of-type{border-top:0}
+.subh{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:16px}
+.subh h2{font-size:34px;line-height:1;margin-right:6px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:21px;padding:3px;gap:2px}
+.seg button{min-height:36px;padding:0 14px;border-radius:18px;border:0;background:transparent;cursor:pointer;font-weight:600;font-size:14px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--field);color:#fff}
+.info{font-size:13px;color:var(--mute);margin:-6px 0 16px}
+.yr{font:700 11px/1 Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding:8px 6px 4px}
 .pick .no{font:400 26px/1 "Bebas Neue";text-align:center;color:var(--mute)}
 .pick .who{line-height:1.2}
 .pick .who b{font-weight:700}
@@ -119,12 +126,12 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-bet
 </head>
 <body>
 <header><div class="wrap">
-  <div><div class="kick">2027 Draft Tracker</div><h1>JB Keeper League 2</h1></div>
+  <div><div class="kick">Draft Tracker</div><h1>JB Keeper League 2</h1></div>
   <div class="figs" id="figs"></div>
 </div></header>
 <nav><div class="wrap" role="tablist">
-  <button class="tab" role="tab" data-v="order" aria-selected="true">Draft order</button>
-  <button class="tab" role="tab" data-v="coaches" aria-selected="false">Picks by coach</button>
+  <button class="tab" role="tab" data-v="2027" aria-selected="true">2027</button>
+  <button class="tab" role="tab" data-v="2028" aria-selected="false">2028</button>
   <button class="tab" role="tab" data-v="trades" aria-selected="false">Trades</button>
 </div></nav>
 <main><div class="wrap" id="view"></div></main>
@@ -140,9 +147,9 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-bet
 "use strict";
 /* ---------- League setup (from the JBKL2 draft pick sheet) ---------- */
 const GUERN={Lions:"linear-gradient(#7b003c 0 45%,#fdbe57 45% 55%,#0054a4 55%)",Blues:"#0e1e2d",Bombers:"linear-gradient(135deg,#000 0 38%,#cc2031 38% 62%,#000 62%)",Dockers:"linear-gradient(to top right,transparent 44%,#fff 44% 64%,transparent 64%) left top/50% 72% no-repeat,linear-gradient(to top left,transparent 44%,#fff 44% 64%,transparent 64%) right top/50% 72% no-repeat,#2a0d54",Cats:"repeating-linear-gradient(#1c3c63 0 6px,#fff 6px 10px)",Giants:"linear-gradient(135deg,#f15c22 0 50%,#4a4f55 50%)",Demons:"linear-gradient(#0f1131 0 55%,#cc2031 55%)",Power:"url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Cpath d=%27M4 72 L62 24 L54 48 L96 30 L38 78 L46 54 Z%27 fill=%27%23fff%27 stroke=%27%23000%27 stroke-width=%272.5%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E') center/100% 100% no-repeat,linear-gradient(#008aab 0 50%,#000 50%)",Swans:"linear-gradient(#ed171f 0 50%,#fff 50%)",Bulldogs:"linear-gradient(#014896 0 30%,#fff 30% 40%,#e31937 40% 60%,#fff 60% 70%,#014896 70%)"};
+const ORDER=["duke","whooshka","eccles","tomg","jv","webdog","butler","bell","jb","mish"]; // ladder 10th -> 1st
 const SEED={
-  year:2027,rounds:8,
-  // draft order = list order (straight draft, same order every round)
+  rounds:8,
   coaches:[
     {id:"duke",name:"Duke",club:"Dockers"},
     {id:"whooshka",name:"Whooshka",club:"Cats"},
@@ -155,33 +162,42 @@ const SEED={
     {id:"jb",name:"JB",club:"Swans"},
     {id:"mish",name:"Mish",club:"Demons",note:"Commissioner"}
   ],
-  // picks already traded before the tracker started: "round-originalCoach": currentOwner
-  base:{"1-jb":"duke","2-jb":"eccles","2-webdog":"jv","3-butler":"webdog","4-butler":"duke","4-mish":"duke",
+  // each year: draft order (straight, same every round) and picks already traded before the tracker started
+  years:{
+    "2027":{order:ORDER.slice(),base:{"1-jb":"duke","2-jb":"eccles","2-webdog":"jv","3-butler":"webdog","4-butler":"duke","4-mish":"duke",
         "5-eccles":"jb","5-duke":"jb","5-jb":"webdog","6-eccles":"butler","6-duke":"mish","6-jb":"jv",
-        "7-jv":"jb","8-jv":"jb","8-webdog":"butler","8-duke":"butler","8-butler":"eccles"},
+        "7-jv":"jb","8-jv":"jb","8-webdog":"butler","8-duke":"butler","8-butler":"eccles"}},
+    "2028":{order:ORDER.slice(),base:{},provisional:true}
+  },
   trades:[],sel:{},updated:null
 };
 const ADMINS=["mwebber@drsctracker.com"];
-const SB_URL="https://rfmpwppekluowtywuvrd.supabase.co",SB_KEY="sb_publishable_ik_mI1R47WyjiVh7lHICww_0XmH86A-",DOC="jbkl2";
+const SB_URL="https://rfmpwppekluowtywuvrd.supabase.co",SB_KEY="sb_publishable_ik_mI1R47WyjiVh7lHICww_0XmH86A-",DOC="jbkl2",CACHE="jbkl2.cache2";
 
-let D=JSON.parse(JSON.stringify(SEED)),remoteOK=null,view=(location.hash.slice(1)||"order"),mine=localStorage.getItem("jbkl2.me")||"";
-if(!["order","coaches","trades"].includes(view))view="order";
+let D=JSON.parse(JSON.stringify(SEED)),remoteOK=null,mine=localStorage.getItem("jbkl2.me")||"";
+let [view,sub]=(location.hash.slice(1)||"2027").split("/");
+if(!["2027","2028","trades"].includes(view))view="2027";
+if(!["order","coaches"].includes(sub))sub="order";
 const $=s=>document.querySelector(s),esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 /* ---------- Model ---------- */
 const C=id=>D.coaches.find(c=>c.id===id)||{id,name:id,club:""};
-const N=D=>D.coaches.length;
-function picks(){ // every pick with current owner, in draft order
-  const own={};D.coaches.forEach(c=>{for(let r=1;r<=D.rounds;r++)own[r+"-"+c.id]=c.id});
-  Object.assign(own,D.base||{});
+const YEARS=()=>Object.keys(D.years).sort();
+function owners(){
+  const own={};
+  YEARS().forEach(y=>{const Y=D.years[y];Y.order.forEach(id=>{for(let r=1;r<=D.rounds;r++)own[y+"-"+r+"-"+id]=id});Object.entries(Y.base||{}).forEach(([k,v])=>{own[y+"-"+k]=v})});
   (D.trades||[]).forEach(t=>t.sides.forEach((s,i)=>{const to=t.sides[1-i].coach;(s.picks||[]).forEach(k=>{own[k]=to})}));
-  const out=[];
-  for(let r=1;r<=D.rounds;r++)D.coaches.forEach((c,i)=>{const k=r+"-"+c.id;out.push({key:k,round:r,slot:i+1,no:(r-1)*N(D)+i+1,orig:c.id,owner:own[k],sel:(D.sel||{})[k]||""})});
+  return own;
+}
+function picks(y){ // every pick of year y with current owner, in draft order
+  const own=owners(),Y=D.years[y],n=Y.order.length,out=[];
+  for(let r=1;r<=D.rounds;r++)Y.order.forEach((id,i)=>{const k=y+"-"+r+"-"+id;out.push({key:k,year:y,round:r,no:(r-1)*n+i+1,orig:id,owner:own[k],sel:(D.sel||{})[k]||""})});
   return out;
 }
+const allPicks=()=>YEARS().flatMap(picks);
 const onClock=P=>P.find(p=>!p.sel);
 const disc=id=>{const c=C(id);return `<span class="disc" style="background:${GUERN[c.club]||"#555"}" title="${esc(c.club)}"></span>`};
-const fmtDate=s=>{if(!s)return"";const d=new Date(s);return d.toLocaleDateString("en-AU",{day:"numeric",month:"short",year:"numeric"})};
+const fmtDate=s=>s?new Date(s).toLocaleDateString("en-AU",{day:"numeric",month:"short",year:"numeric"}):"";
 
 /* ---------- Supabase (shared league data, commissioner edits) ---------- */
 const S={s:null,
@@ -192,19 +208,20 @@ const S={s:null,
   admin(){return !!(this.s&&ADMINS.includes((this.s.email||"").toLowerCase()))},
   out(){this.s=null;localStorage.removeItem("jbkl2.sb");render()}
 };
+function adopt(data){const d=JSON.parse(JSON.stringify(SEED));Object.assign(d,data);d.years=Object.assign({},SEED.years,data.years||{});return d}
 async function pull(){
   try{const r=await fetch(SB_URL+"/rest/v1/league_data?select=data,updated_at&id=eq."+DOC,{headers:{apikey:SB_KEY}});
     if(!r.ok)throw new Error(r.status);const a=await r.json();remoteOK=true;
-    if(a.length&&a[0].data){D=Object.assign(JSON.parse(JSON.stringify(SEED)),a[0].data)}
-    localStorage.setItem("jbkl2.cache",JSON.stringify(D));
-  }catch(e){remoteOK=false;try{const c=JSON.parse(localStorage.getItem("jbkl2.cache")||"null");if(c)D=c}catch(_){}}
+    if(a.length&&a[0].data)D=adopt(a[0].data);
+    localStorage.setItem(CACHE,JSON.stringify(D));
+  }catch(e){remoteOK=false;try{const c=JSON.parse(localStorage.getItem(CACHE)||"null");if(c)D=adopt(c)}catch(_){}}
 }
 async function push(){
   D.updated=new Date().toISOString();
   const at=await S.token();
   const r=await fetch(SB_URL+"/rest/v1/league_data?on_conflict=id",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+at,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({id:DOC,data:D,updated_at:D.updated})});
   if(!r.ok)throw new Error(r.status===404?"The league table isn't set up in Supabase yet.":"Couldn't save ("+r.status+"). Try signing in again.");
-  localStorage.setItem("jbkl2.cache",JSON.stringify(D));
+  localStorage.setItem(CACHE,JSON.stringify(D));
 }
 async function save(mut,okMsg){
   const before=JSON.stringify(D);
@@ -216,31 +233,38 @@ let tt;function toast(m,bad){let t=$("#toast");if(!t){t=document.createElement("
 
 /* ---------- Views ---------- */
 function header(P){
-  const now=onClock(P),done=P.filter(p=>p.sel).length;
-  let h=`<div class="fig"><b>${P.length}</b><span>Picks</span></div><div class="fig"><b>${D.rounds}</b><span>Rounds</span></div><div class="fig"><b>${(D.trades||[]).length}</b><span>Trades</span></div>`;
+  const now=P&&onClock(P),done=P?P.filter(p=>p.sel).length:0,traded=P?P.filter(p=>p.owner!==p.orig).length:0;
+  let h=P?`<div class="fig"><b>${P.length}</b><span>Picks</span></div><div class="fig"><b>${traded}</b><span>Traded</span></div>`:"";
+  h+=`<div class="fig"><b>${(D.trades||[]).length}</b><span>Trades</span></div>`;
   if(done&&now)h+=`<div class="clock">${disc(now.owner)}<div><small>On the clock · #${now.no}</small><b>${esc(C(now.owner).name)}</b></div></div>`;
   else if(done&&!now)h+=`<div class="clock"><div><small>Draft</small><b>Complete</b></div></div>`;
   $("#figs").innerHTML=h;
 }
 function coachSelect(){
-  return `<label for="me">Highlight coach</label><select id="me"><option value="">Nobody</option>${D.coaches.map(c=>`<option value="${c.id}"${c.id===mine?" selected":""}>${esc(c.name)}</option>`).join("")}</select>`;
+  return `<span style="display:inline-flex;gap:8px;align-items:center"><label for="me" style="font-size:13px;color:var(--mute)">Highlight</label><select id="me"><option value="">Nobody</option>${D.coaches.map(c=>`<option value="${c.id}"${c.id===mine?" selected":""}>${esc(c.name)}</option>`).join("")}</select></span>`;
+}
+function vYear(y,P){
+  const Y=D.years[y],adm=S.admin();
+  let h=`<div class="subh"><h2>${y} Draft</h2><div class="seg" role="group"><button data-sub="order" aria-pressed="${sub==="order"}">Draft order</button><button data-sub="coaches" aria-pressed="${sub==="coaches"}">Picks by coach</button></div>${coachSelect()}${adm?`<button class="btn" id="setOrd">Set ${y} order</button>`:""}</div>`;
+  h+=`<p class="info">Straight draft (no snake): ${Y.order.length} picks a round, ${D.rounds} rounds, ladder 10th to 1st. ${Y.provisional?"Based on the current ladder, so it will change until the "+(y-1)+" season ends. ":""}<span style="color:var(--hi)">Blue</span> = traded pick.</p>`;
+  return h+(sub==="order"?vOrder(P):vCoaches(P));
 }
 function vOrder(P){
-  const now=onClock(P),adm=S.admin(),any=P.some(p=>p.sel);
-  let h=`<div class="bar">${coachSelect()}<span style="margin-left:auto;font-size:13px;color:var(--mute)">Straight draft: same order every round. <span style="color:var(--hi)">Blue</span> = traded pick.</span></div><div class="grid">`;
+  const now=onClock(P),adm=S.admin(),any=P.some(p=>p.sel),n=P.length/D.rounds;
+  let h=`<div class="grid">`;
   for(let r=1;r<=D.rounds;r++){
-    h+=`<section class="card"><h2>Round ${r}<small>Picks ${(r-1)*N(D)+1}–${r*N(D)}</small></h2>`;
+    h+=`<section class="card"><h2>Round ${r}<small>Picks ${(r-1)*n+1}–${r*n}</small></h2>`;
     P.filter(p=>p.round===r).forEach(p=>{
       const tr=p.owner!==p.orig,cls=["pick",tr?"traded":"",mine&&p.owner===mine?"hl":"",mine&&p.owner!==mine?"dim":"",any&&now&&now.key===p.key?"now":""].join(" ");
-      const sel=p.sel?`<span class="sel">${esc(p.sel)}</span>`:(adm?`<button class="rec" data-rec="${p.key}">Record pick</button>`:`<span class="sel none">–</span>`);
-      h+=`<div class="${cls}"><span class="no">${p.no}</span>${disc(p.owner)}<span class="who"><b>${esc(C(p.owner).name)}</b>${tr?`<span class="via">via ${esc(C(p.orig).name)}</span>`:""}</span>${p.sel&&adm?`<button class="rec" data-rec="${p.key}" title="Edit">${esc(p.sel)}</button>`:sel}</div>`;
+      const sel=adm?`<button class="rec" data-rec="${p.key}"${p.sel?' title="Edit"':""}>${p.sel?esc(p.sel):"Record pick"}</button>`:p.sel?`<span class="sel">${esc(p.sel)}</span>`:`<span class="sel none">–</span>`;
+      h+=`<div class="${cls}"><span class="no">${p.no}</span>${disc(p.owner)}<span class="who"><b>${esc(C(p.owner).name)}</b>${tr?`<span class="via">via ${esc(C(p.orig).name)}</span>`:""}</span>${sel}</div>`;
     });
     h+=`</section>`;
   }
   return h+`</div>`;
 }
 function vCoaches(P){
-  let h=`<div class="bar">${coachSelect()}</div><div class="grid">`;
+  let h=`<div class="grid">`;
   const list=mine?[C(mine),...D.coaches.filter(c=>c.id!==mine)]:D.coaches;
   list.forEach(c=>{
     const has=P.filter(p=>p.owner===c.id),gone=P.filter(p=>p.orig===c.id&&p.owner!==c.id);
@@ -252,36 +276,39 @@ function vCoaches(P){
   });
   return h+`</div>`;
 }
-function pickLabel(k){const P=picks(),p=P.find(x=>x.key===k);if(!p)return esc(k);return `#${p.no} <span>(R${p.round}, ${esc(C(p.orig).name)}'s)</span>`}
+function pickLabel(k,A){const p=A.find(x=>x.key===k);if(!p)return esc(k);return `${p.year} pick #${p.no} <span>(R${p.round}, ${esc(C(p.orig).name)}'s)</span>`}
 function vTrades(){
-  const adm=S.admin(),T=(D.trades||[]).slice().reverse();
-  let h=`<div class="bar">${adm?`<button class="btn solid" id="newT">+ New trade</button>`:""}<span style="font-size:13px;color:var(--mute)">Picks traded before the tracker started are already in the draft order.</span></div>`;
+  const adm=S.admin(),T=(D.trades||[]).slice().reverse(),A=allPicks();
+  let h=`<div class="subh"><h2>Trades</h2>${adm?`<button class="btn solid" id="newT">+ New trade</button>`:""}</div><p class="info">Picks and players traded between coaches, newest first. Picks traded before the tracker started are already in each draft order.</p>`;
   if(!T.length)return h+`<p class="empty">No trades logged yet.</p>`;
   T.forEach((t,i)=>{
-    const side=(s,o)=>{const it=[...(s.picks||[]).map(k=>"<li>Pick "+pickLabel(k)+"</li>"),...(s.players||[]).map(n=>"<li>"+esc(n)+"</li>")];return `<div class="side"><h3>${disc(o.coach)}${esc(C(o.coach).name)} gets</h3><ul>${it.join("")||"<li><span>Nothing</span></li>"}</ul></div>`};
+    const side=(s,o)=>{const it=[...(s.picks||[]).map(k=>"<li>"+pickLabel(k,A)+"</li>"),...(s.players||[]).map(n=>"<li>"+esc(n)+"</li>")];return `<div class="side"><h3>${disc(o.coach)}${esc(C(o.coach).name)} gets</h3><ul>${it.join("")||"<li><span>Nothing</span></li>"}</ul></div>`};
     h+=`<section class="card" style="margin-bottom:14px"><div class="tmeta"><span>${fmtDate(t.date)}</span>${adm&&i===0?`<button class="link" data-undo="${t.id}">Undo this trade</button>`:""}</div><div class="trade">${side(t.sides[1],t.sides[0])}<span class="sw">⇄</span>${side(t.sides[0],t.sides[1])}</div>${t.note?`<p class="tnote">${esc(t.note)}</p>`:""}</section>`;
   });
   return h;
 }
 function render(){
-  const P=picks();header(P);
+  const P=view==="trades"?null:picks(view);header(P);
   document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===view));
   let h="";
   if(S.admin()&&remoteOK===false)h+=`<div class="banner">Shared saving isn't working yet, so changes can't be saved. The league table may still need setting up in Supabase.</div>`;
-  h+=view==="order"?vOrder(P):view==="coaches"?vCoaches(P):vTrades();
+  h+=P?vYear(view,P):vTrades();
   $("#view").innerHTML=h;
   $("#upd").textContent=D.updated?"Last updated "+new Date(D.updated).toLocaleString("en-AU",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"Draft order as at Dec 2026";
   $("#acct").innerHTML=S.s?`Signed in as ${esc((S.s.email||"").replace("@drsctracker.com",""))}${S.admin()?"":" (view only)"} · <button class="link" id="so">Sign out</button>`:`<button class="link" id="si">Commissioner sign in</button>`;
   bind();
 }
+function go(v,s){view=v;if(s)sub=s;history.replaceState(null,"","#"+view+(view==="trades"?"":"/"+sub));render()}
 function bind(){
   const me=$("#me");if(me)me.onchange=()=>{mine=me.value;localStorage.setItem("jbkl2.me",mine);render()};
   const si=$("#si");if(si)si.onclick=signInDlg;const so=$("#so");if(so)so.onclick=()=>S.out();
   const nt=$("#newT");if(nt)nt.onclick=tradeDlg;
+  const so2=$("#setOrd");if(so2)so2.onclick=()=>orderDlg(view);
+  document.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>go(view,b.dataset.sub));
   document.querySelectorAll("[data-rec]").forEach(b=>b.onclick=()=>recDlg(b.dataset.rec));
   document.querySelectorAll("[data-undo]").forEach(b=>b.onclick=()=>undoDlg(b.dataset.undo));
 }
-document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{view=b.dataset.v;history.replaceState(null,"","#"+view);render();window.scrollTo({top:0})});
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{go(b.dataset.v);window.scrollTo({top:0})});
 
 /* ---------- Dialogs ---------- */
 const dlg=$("#dlg");
@@ -298,13 +325,20 @@ function signInDlg(){
     dlg.close();render();toast(S.admin()?"Signed in. You can now log trades and picks.":"Signed in, but this login can only view.",!S.admin())});
 }
 function recDlg(k){
-  const p=picks().find(x=>x.key===k);
-  open(`<h2>Pick #${p.no} · ${esc(C(p.owner).name)}</h2><p style="margin:0 0 12px;color:var(--mute);font-size:14px">Round ${p.round}${p.owner!==p.orig?", from "+esc(C(p.orig).name):""}</p>
+  const p=allPicks().find(x=>x.key===k);
+  open(`<h2>${p.year} pick #${p.no} · ${esc(C(p.owner).name)}</h2><p style="margin:0 0 12px;color:var(--mute);font-size:14px">Round ${p.round}${p.owner!==p.orig?", from "+esc(C(p.orig).name):""}</p>
   <label class="fld">Player selected<input name="pl" value="${esc(p.sel)}" placeholder="e.g. Harley Reid" autocomplete="off"></label>
   <div class="acts">${p.sel?`<button class="btn danger" id="clr">Clear pick</button>`:""}<button class="btn" data-close>Cancel</button><button class="btn solid" type="submit">Save</button></div>`,async f=>{
     const v=f.pl.value.trim();if(!v)throw new Error("Type the player's name.");dlg.close();await save(d=>{d.sel=d.sel||{};d.sel[k]=v},"Pick #"+p.no+" saved")});
   const c=$("#clr");if(c)c.onclick=async e=>{e.preventDefault();dlg.close();await save(d=>{delete d.sel[k]},"Pick #"+p.no+" cleared")};
   setTimeout(()=>dlg.querySelector("[name=pl]").focus(),30);
+}
+function orderDlg(y){
+  const o=D.years[y].order,opts=sel=>D.coaches.map(c=>`<option value="${c.id}"${c.id===sel?" selected":""}>${esc(c.name)}</option>`).join("");
+  open(`<h2>Set ${y} draft order</h2><p style="margin:0 0 12px;color:var(--mute);font-size:14px">Pick 1 goes to the coach who finished 10th. The same order repeats every round.</p><div class="two">${o.map((id,i)=>`<label class="fld">Pick ${i+1} (${10-i}${["th","st","nd","rd"][10-i]||"th"} on ladder)<select name="o${i}">${opts(id)}</select></label>`).join("")}</div>
+  <div class="acts"><button class="btn" data-close>Cancel</button><button class="btn solid" type="submit">Save order</button></div>`,async f=>{
+    const n=o.map((_,i)=>f["o"+i].value);if(new Set(n).size!==n.length)throw new Error("Each coach can only appear once.");
+    dlg.close();await save(d=>{d.years[y].order=n},y+" order saved")});
 }
 function undoDlg(id){
   open(`<h2>Undo this trade?</h2><p style="color:var(--mute);font-size:14px">The picks go back to where they were before it.</p><div class="acts"><button class="btn" data-close>Keep it</button><button class="btn danger" type="submit">Undo trade</button></div>`,async()=>{dlg.close();await save(d=>{d.trades=d.trades.filter(t=>t.id!==id)},"Trade undone")});
@@ -321,7 +355,7 @@ function tradeDlg(){
     if(!t.sides.some(s=>s.picks.length||s.players.length))throw new Error("Add at least one pick or player.");
     dlg.close();await save(d=>{d.trades=d.trades||[];d.trades.push(t)},"Trade saved");
   });
-  const fill=s=>{const id=f[s].value,P=picks().filter(p=>p.owner===id&&!p.sel);$("#pl_"+s).innerHTML=P.map(p=>`<label><input type="checkbox" value="${p.key}"> #${p.no} · R${p.round}${p.orig!==id?` <span class="via" style="margin:0">via ${esc(C(p.orig).name)}</span>`:""}</label>`).join("")||`<span style="padding:6px;color:var(--mute)">No picks left</span>`};
+  const fill=s=>{const id=f[s].value;let h="";YEARS().forEach(y=>{const P=picks(y).filter(p=>p.owner===id&&!p.sel);if(!P.length)return;h+=`<div class="yr">${y}</div>`+P.map(p=>`<label><input type="checkbox" value="${p.key}"> #${p.no} · R${p.round}${p.orig!==id?` <span class="via" style="margin:0">via ${esc(C(p.orig).name)}</span>`:""}</label>`).join("")});$("#pl_"+s).innerHTML=h||`<span style="padding:6px;color:var(--mute)">No picks left</span>`};
   ["a","b"].forEach(s=>{fill(s);f[s].onchange=()=>fill(s)});
 }
 
