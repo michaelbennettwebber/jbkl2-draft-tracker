@@ -62,6 +62,15 @@ select{min-height:42px;border:1px solid var(--line);border-radius:10px;backgroun
 #fab:hover{filter:brightness(1.1)}
 .badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ffcf5a;color:#111;font-size:11px;font-weight:800;margin-left:4px}
 .card.pend{border-color:#ffcf5a;border-style:dashed}
+details.rnd{align-self:start}
+details.rnd summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;-webkit-user-select:none}
+details.rnd summary::-webkit-details-marker{display:none}
+details.rnd summary h2{margin:0;font-size:26px;flex:none}
+details.rnd summary .peek{flex:1;font-size:13px;color:var(--hi);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+details.rnd summary small{font-size:13px;color:var(--mute)}
+details.rnd .chev{flex:none;color:var(--mute);transition:transform .2s}
+details.rnd[open] .chev{transform:rotate(180deg)}
+details.rnd[open] summary{margin-bottom:6px}
 .yr{font:700 11px/1 Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding:8px 6px 4px}
 .pick .no{font:400 26px/1 "Bebas Neue";text-align:center;color:var(--mute)}
 .pick .who{line-height:1.2}
@@ -123,7 +132,11 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-bet
  .two{grid-template-columns:1fr}
  .trade{grid-template-columns:1fr}.trade .sw{transform:rotate(90deg);justify-self:center}
  .tab{padding:0 14px;font-size:18px}
- .pick{grid-template-columns:38px 24px 1fr auto;gap:8px}.disc{width:24px;height:24px}
+ .pick{grid-template-columns:30px 20px 1fr;gap:8px;padding:4px 2px;font-size:15px}.pick .no{font-size:20px}.pick .disc{width:20px;height:20px;border-width:1.5px}
+ .card{padding:10px 12px;border-radius:12px}.grid{gap:10px}
+ details.rnd summary h2{font-size:22px}
+ header{padding:calc(12px + env(safe-area-inset-top)) 0 12px}h1{font-size:30px}.kick{font-size:10px;margin-bottom:4px}
+ main{padding-top:14px}.subh{margin-bottom:10px;gap:8px 10px}.subh h2{display:none}.seg button{padding:0 11px}.info{font-size:12px;margin:-2px 0 10px}
  .sel{font-size:13px;max-width:120px}
 }
 @media (max-width:600px){
@@ -266,16 +279,20 @@ function vYear(y,P){
   h+=`<p class="info">Straight draft (no snake): ${Y.order.length} picks a round, ${D.rounds} rounds, ladder 10th to 1st. ${Y.provisional?"Based on the live "+(y-1)+" ladder"+(Y.ladderAt?" as at "+fmtDate(Y.ladderAt):"")+", so it changes until the season ends. ":"Locked in. "}<span style="color:var(--hi)">Blue</span> = traded pick.</p>`;
   return h+(sub==="order"?vOrder(P):vCoaches(P));
 }
+let OPENR=null;try{OPENR=JSON.parse(localStorage.getItem("jbkl2.open")||"null")}catch(e){}
+const isOpen=r=>OPENR?OPENR.includes(r):(!matchMedia("(max-width:600px)").matches||r===1);
 function vOrder(P){
-  const now=onClock(P),adm=S.admin(),any=P.some(p=>p.sel),n=P.length/D.rounds;
-  let h=`<div class="grid">`;
+  const n=P.length/D.rounds;
+  let h=`<div class="bar" style="margin:-6px 0 12px"><button class="link" id="expAll">Expand all</button><button class="link" id="colAll">Collapse all</button></div><div class="grid">`;
   for(let r=1;r<=D.rounds;r++){
-    h+=`<section class="card"><h2>Round ${r}<small>Picks ${(r-1)*n+1}–${r*n}</small></h2>`;
-    P.filter(p=>p.round===r).forEach(p=>{
-      const tr=p.owner!==p.orig,cls=["pick",tr?"traded":"",mine&&p.owner===mine?"hl":"",mine&&p.owner!==mine?"dim":""].join(" ");
-      h+=`<div class="${cls}"><span class="no">${p.no}</span>${disc(p.owner)}<span class="who"><b>${esc(C(p.owner).name)}</b>${tr?`<span class="via">via ${esc(C(p.orig).name)}</span>`:""}</span></div>`;
+    const R=P.filter(p=>p.round===r),tr=R.filter(p=>p.owner!==p.orig).length,my=mine?R.filter(p=>p.owner===mine).map(p=>"#"+p.no):[];
+    const peek=mine?(my.length?`${esc(C(mine).name)}: ${my.join(", ")}`:`${esc(C(mine).name)}: none`):(tr?`${tr} traded`:"");
+    h+=`<details class="card rnd" data-r="${r}"${isOpen(r)?" open":""}><summary><h2>Round ${r}</h2><span class="peek${mine&&my.length?" mine":""}">${peek}</span><small>${(r-1)*n+1}–${r*n}</small><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>`;
+    R.forEach(p=>{
+      const t=p.owner!==p.orig,cls=["pick",t?"traded":"",mine&&p.owner===mine?"hl":"",mine&&p.owner!==mine?"dim":""].join(" ");
+      h+=`<div class="${cls}"><span class="no">${p.no}</span>${disc(p.owner)}<span class="who"><b>${esc(C(p.owner).name)}</b>${t?`<span class="via">via ${esc(C(p.orig).name)}</span>`:""}</span></div>`;
     });
-    h+=`</section>`;
+    h+=`</details>`;
   }
   return h+`</div>`;
 }
@@ -323,6 +340,9 @@ function bind(){
   const nt=$("#newT");if(nt)nt.onclick=()=>tradeDlg(view);
   const so2=$("#setOrd");if(so2)so2.onclick=()=>ladderDlg(view);
   document.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>go(view,b.dataset.sub));
+  const saveOpen=()=>{OPENR=[...document.querySelectorAll("details.rnd[open]")].map(d=>+d.dataset.r);localStorage.setItem("jbkl2.open",JSON.stringify(OPENR))};
+  document.querySelectorAll("details.rnd").forEach(d=>d.addEventListener("toggle",saveOpen));
+  const ea=$("#expAll"),ca=$("#colAll");if(ea)ea.onclick=()=>{document.querySelectorAll("details.rnd").forEach(d=>d.open=true);saveOpen()};if(ca)ca.onclick=()=>{document.querySelectorAll("details.rnd").forEach(d=>d.open=false);saveOpen()};
   document.querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>approveReq(+b.dataset.approve));
   document.querySelectorAll("[data-decline]").forEach(b=>b.onclick=()=>declineReq(+b.dataset.decline));
   document.querySelectorAll("[data-undo]").forEach(b=>b.onclick=()=>undoDlg(b.dataset.undo));
