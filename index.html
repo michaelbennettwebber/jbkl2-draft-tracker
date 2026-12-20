@@ -420,12 +420,11 @@ function tradeDlg(Y){
 function pickBoxes(y,id,name){const P=picks(y).filter(p=>p.owner===id);return P.map(p=>`<label><input type="checkbox" name="${name}" value="${p.key}"> #${p.no} · R${p.round}${p.orig!==id?` <span class="via" style="margin:0">via ${esc(C(p.orig).name)}</span>`:""}</label>`).join("")||`<span style="padding:6px;color:var(--mute)">No picks left</span>`}
 function requestDlg(y0){
   const opts=(sel,blank)=>(blank?`<option value="">Choose…</option>`:"")+D.coaches.map(c=>`<option value="${c.id}"${c.id===sel?" selected":""}>${esc(c.name)}</option>`).join("");
-  const f=open(`<h2>Propose a ${y0} pick trade</h2><p style="margin:0 0 12px;color:var(--mute);font-size:14px">The commissioner checks it before it changes the draft order.</p>
+  const f=open(`<h2>Propose a ${y0} pick trade</h2>
   <input type="hidden" name="yr" value="${y0}">
   <div class="two"><div><label class="fld">You are<select name="a">${opts(mine,!mine)}</select></label><div class="fld">Picks you give<div class="plist" id="rq_a"></div></div></div>
   <div><label class="fld">Trading with<select name="b">${opts("",true)}</select></label><div class="fld">Picks you get<div class="plist" id="rq_b"></div></div></div></div>
   <label class="fld">Note (optional)<input name="nt" autocomplete="off" maxlength="200"></label>
-  <p id="rqCount" style="font-size:13px;color:var(--mute);margin:0 0 4px">Tick the same number of picks each way (1 for 1, 2 for 2…).</p>
   <div class="acts"><button class="btn" data-close>Cancel</button><button class="btn solid" type="submit" disabled>Send for approval</button></div>`,async f=>{
     const y=f.yr.value,A=f.a.value,B=f.b.value;if(!A||!B)throw new Error("Choose both coaches.");if(A===B)throw new Error("Choose two different coaches.");
     const pa=[...f.querySelectorAll("#rq_a input:checked")].map(x=>x.value),pb=[...f.querySelectorAll("#rq_b input:checked")].map(x=>x.value);
@@ -436,10 +435,8 @@ function requestDlg(y0){
     localStorage.setItem("jbkl2.me",A);mine=A;dlg.close();await pullReq();go(y,"trades");toast("Sent to the commissioner for approval")});
   const fillA=()=>{$("#rq_a").innerHTML=f.a.value?pickBoxes(f.yr.value,f.a.value,"pa"):`<span style="padding:6px;color:var(--mute)">Choose yourself first</span>`};
   const fillB=()=>{$("#rq_b").innerHTML=f.b.value?pickBoxes(f.yr.value,f.b.value,"pb"):`<span style="padding:6px;color:var(--mute)">Choose a coach</span>`};
-  const check=()=>{const na=f.querySelectorAll("#rq_a input:checked").length,nb=f.querySelectorAll("#rq_b input:checked").length,ok=na>0&&na===nb,el=$("#rqCount");
-    f.querySelector("[type=submit]").disabled=!ok||!f.a.value||!f.b.value||f.a.value===f.b.value;
-    el.style.color=ok?"var(--up)":(na||nb)?"#ffcf5a":"var(--mute)";
-    el.textContent=ok?`${na} for ${nb}: ready to send.`:(na||nb)?`You give ${na}, you get ${nb}. Match them up to send.`:"Tick the same number of picks each way (1 for 1, 2 for 2…).";};
+  const check=()=>{const na=f.querySelectorAll("#rq_a input:checked").length,nb=f.querySelectorAll("#rq_b input:checked").length,ok=na>0&&na===nb;
+    f.querySelector("[type=submit]").disabled=!ok||!f.a.value||!f.b.value||f.a.value===f.b.value;};
   f.addEventListener("change",check);
   f.a.onchange=()=>{fillA();check()};f.b.onchange=()=>{fillB();check()};fillA();fillB();check();
 }
