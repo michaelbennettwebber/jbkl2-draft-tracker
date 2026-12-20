@@ -224,7 +224,7 @@ const SEED={
 const ADMINS=["mwebber@drsctracker.com"];
 const SB_URL="https://rfmpwppekluowtywuvrd.supabase.co",SB_KEY="sb_publishable_ik_mI1R47WyjiVh7lHICww_0XmH86A-",DOC="jbkl2",CACHE="jbkl2.cache2";
 
-let D=JSON.parse(JSON.stringify(SEED)),remoteOK=null,mine=localStorage.getItem("jbkl2.me")||"";
+let D=JSON.parse(JSON.stringify(SEED)),remoteOK=null,mine="";try{localStorage.removeItem("jbkl2.me")}catch(e){}
 let view="2027",sub="order";history.replaceState(null,"",location.pathname+location.search); // always open on 2027 draft order
 if(!["2027","2028"].includes(view))view="2027";
 if(!["order","coaches","trades"].includes(sub))sub="order";
@@ -439,7 +439,7 @@ function render(){
 }
 function go(v,s){view=v;if(s)sub=s;history.replaceState(null,"","#"+view+"/"+sub);render()}
 function bind(){
-  const me=$("#me");if(me)me.onchange=()=>{mine=me.value;localStorage.setItem("jbkl2.me",mine);render()};
+  const me=$("#me");if(me)me.onchange=()=>{mine=me.value;render()};
   const si=$("#si");if(si)si.onclick=signInDlg;const so=$("#so");if(so)so.onclick=()=>S.out();
   const nt=$("#newT");if(nt)nt.onclick=()=>tradeDlg(view);
   const so2=$("#setOrd");if(so2)so2.onclick=()=>ladderDlg(view);
@@ -510,7 +510,7 @@ function requestDlg(y0){
     const data={by:A,note:f.nt.value.trim(),sides:[{coach:A,picks:pa},{coach:B,picks:pb}]};
     const r=await fetch(SB_URL+"/rest/v1/trade_requests",{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({year:y,data})});
     if(!r.ok)throw new Error(r.status===404?"Trade requests aren't set up yet. Tell the commissioner.":"Couldn't send it ("+r.status+"). Try again.");
-    localStorage.setItem("jbkl2.me",A);mine=A;dlg.close();await pullReq();go(y,"trades");toast("Sent to the commissioner for approval")});
+    mine=A;dlg.close();await pullReq();go(y,"trades");toast("Sent to the commissioner for approval")});
   const fillA=()=>{$("#rq_a").innerHTML=f.a.value?pickBoxes(f.yr.value,f.a.value,"pa"):`<span style="padding:6px;color:var(--mute)">Choose yourself first</span>`};
   const fillB=()=>{$("#rq_b").innerHTML=f.b.value?pickBoxes(f.yr.value,f.b.value,"pb"):`<span style="padding:6px;color:var(--mute)">Choose a coach</span>`};
   const check=()=>{const na=f.querySelectorAll("#rq_a input:checked").length,nb=f.querySelectorAll("#rq_b input:checked").length,ok=na>0&&na===nb;
