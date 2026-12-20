@@ -55,7 +55,7 @@ select{min-height:42px;border:1px solid var(--line);border-radius:10px;backgroun
 .card{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .card h2{font-size:26px;line-height:1;margin-bottom:8px;display:flex;justify-content:space-between;align-items:baseline}
 .card h2 small{font:500 13px Inter,sans-serif;color:var(--mute);text-transform:none;letter-spacing:0}
-.disc{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background-color:#555}
+.disc{flex:none;width:26px;aspect-ratio:100/115;display:block}.disc .shsvg{display:block;width:100%;height:100%}
 .pick{display:grid;grid-template-columns:44px 28px 1fr auto;gap:10px;align-items:center;padding:7px 4px;border-top:1px solid var(--line)}
 .pick:first-of-type{border-top:0}
 .subh{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:16px}
@@ -82,7 +82,7 @@ details.rnd[open] summary{margin-bottom:6px}
 .tlists ul{list-style:none;margin:0;padding:0;font-size:14px;line-height:1.6}
 .tlists b.out{color:var(--down)}.tlists b.in{color:var(--up)}
 .disc{position:relative}
-.troph{position:absolute;top:-30%;right:-34%;width:max(62%,14px);height:max(62%,14px);filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+.troph{position:absolute;top:-22%;right:-38%;width:max(62%,14px);height:max(62%,14px);filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
 #ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 6px);z-index:96;width:36px;height:36px;border-radius:50%;background:var(--soft);border:1px solid var(--line);color:var(--mute);display:grid;place-items:center;opacity:0;transform:translate(-50%,-50px);pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.4)}
 #ptr svg{width:20px;height:20px}
 #ptr.go{color:var(--hi)}
@@ -102,7 +102,7 @@ details.rnd[open] summary{margin-bottom:6px}
 .rec{border:1px dashed var(--line);background:transparent;border-radius:8px;color:var(--mute);padding:4px 10px;cursor:pointer;font-size:13px}
 .rec:hover{border-color:var(--hi);color:var(--hi)}
 .coach .top{display:flex;gap:12px;align-items:center;margin-bottom:10px}
-.coach .top .disc{width:42px;height:42px}
+.coach .top .disc{width:40px}
 .coach .top h2{margin:0;font-size:28px}
 .coach .top p{margin:0;color:var(--mute);font-size:13px}
 .coach .top .n{margin-left:auto;text-align:right}
@@ -149,7 +149,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-bet
  .two{grid-template-columns:1fr}
  .trade{grid-template-columns:1fr}.trade .sw{transform:rotate(90deg);justify-self:center}
  .tab{padding:0 14px;font-size:18px}
- .pick{grid-template-columns:30px 20px 1fr;gap:8px;padding:4px 2px;font-size:15px}.pick .no{font-size:20px}.pick .disc{width:20px;height:20px;border-width:1.5px}
+ .pick{grid-template-columns:30px 22px 1fr;gap:8px;padding:4px 2px;font-size:15px}.pick .no{font-size:20px}.pick .disc{width:22px}
  .card{padding:10px 12px;border-radius:12px}.grid{gap:10px}
  details.rnd summary h2{font-size:22px}
  header{padding:calc(12px + env(safe-area-inset-top)) 0 12px}.a2hs{right:14px;font-size:11.5px;min-height:28px;padding:0 10px}h1{font-size:30px}.kick{font-size:10px;margin-bottom:4px}
@@ -251,7 +251,81 @@ const tradesFor=y=>(D.trades||[]).filter(t=>tYear(t)===y);
 const onClock=P=>P.find(p=>!p.sel);
 const CHAMP={"2027":"mish"}; // premiers whose GF win set that draft: trophy on their badge in that year only
 const TROPHY='<svg class="troph" viewBox="0 0 24 24" aria-label="Premiers"><path fill="#ffc83d" stroke="#5a3d00" stroke-width="1.3" stroke-linejoin="round" d="M7 3h10v3h3v2a4 4 0 0 1-4 4h-.4A5 5 0 0 1 13 14.6V17h3v3H8v-3h3v-2.4A5 5 0 0 1 8.4 12H8a4 4 0 0 1-4-4V6h3zM4.9 7.5V8A2 2 0 0 0 7 10V7.5zM17 7.5V10a2 2 0 0 0 2.1-2v-.5z"/></svg>';
-const disc=id=>{const c=C(id);return `<span class="disc" style="background:${GUERN[c.club]||"#555"}" title="${esc(clubName(c))}${id===CHAMP[view]?" · Premiers":""}">${id===CHAMP[view]?TROPHY:""}</span>`};
+// Original simple mascot icons, drawn in a 100x100 box
+const MASCOT={
+Dockers:{rim:"#2a0d54",band:"#3d1a78",art:`
+ <circle cx="50" cy="16" r="9" fill="none" stroke="#3d1a78" stroke-width="7"/>
+ <rect x="45" y="24" width="10" height="62" rx="3" fill="#3d1a78"/>
+ <rect x="28" y="34" width="44" height="9" rx="4" fill="#3d1a78"/>
+ <path d="M14 58 Q18 92 50 94 Q82 92 86 58" fill="none" stroke="#3d1a78" stroke-width="9" stroke-linecap="round"/>
+ <path d="M6 62 L14 50 L22 62Z M78 62 L86 50 L94 62Z" fill="#3d1a78"/>`},
+Cats:{rim:"#1c3c63",band:"#1c3c63",art:`
+ <path d="M14 30 L24 4 L42 22 Q50 20 58 22 L76 4 L86 30 Q94 48 86 66 Q76 92 50 94 Q24 92 14 66 Q6 48 14 30Z" fill="#1c3c63"/>
+ <path d="M22 18 L26 10 L34 20Z M78 18 L74 10 L66 20Z" fill="#fff"/>
+ <ellipse cx="35" cy="50" rx="9" ry="10" fill="#ffd400"/><ellipse cx="65" cy="50" rx="9" ry="10" fill="#ffd400"/>
+ <ellipse cx="36" cy="51" rx="3" ry="7" fill="#111"/><ellipse cx="64" cy="51" rx="3" ry="7" fill="#111"/>
+ <path d="M44 66 L56 66 L50 73Z" fill="#ff8fa8"/>
+ <path d="M50 73 Q44 82 36 78 M50 73 Q56 82 64 78" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+ <path d="M10 64 L32 68 M10 74 L32 72 M90 64 L68 68 M90 74 L68 72" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`},
+Bombers:{rim:"#000",band:"#cc2031",art:`
+ <path d="M50 4 Q58 14 58 30 L58 62 L92 76 L92 86 L58 78 L56 92 L68 98 L68 100 L32 100 L32 98 L44 92 L42 78 L8 86 L8 76 L42 62 L42 30 Q42 14 50 4Z" fill="#111"/>
+ <path d="M42 34 L58 34 L58 44 L42 44Z" fill="#cc2031"/>
+ <path d="M58 62 L92 76 L92 80 L58 70Z M42 62 L8 76 L8 80 L42 70Z" fill="#cc2031"/>
+ <circle cx="50" cy="20" r="4" fill="#9fd6ff"/>`},
+Blues:{rim:"#0e1e2d",band:"#13294b",art:`
+ <path d="M18 92 L18 62 Q18 44 34 40 L40 52 Q50 58 60 52 L66 40 Q82 44 82 62 L82 92Z" fill="#13294b"/>
+ <circle cx="50" cy="26" r="17" fill="#f2c9a0"/>
+ <path d="M33 22 Q36 6 50 8 Q64 6 67 22 Q58 14 50 16 Q42 14 33 22Z" fill="#6b3d1e"/>
+ <circle cx="44" cy="25" r="2.6" fill="#111"/><circle cx="56" cy="25" r="2.6" fill="#111"/>
+ <path d="M42 33 Q50 39 58 33" stroke="#111" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+ <path d="M18 66 L82 66 L82 74 L18 74Z" fill="#fff" opacity=".9"/>`},
+Lions:{rim:"#7b003c",band:"#7b003c",art:`
+ <circle cx="50" cy="52" r="44" fill="#b5651d"/>
+ <g fill="#8a4512"><circle cx="16" cy="40" r="10"/><circle cx="84" cy="40" r="10"/><circle cx="22" cy="74" r="10"/><circle cx="78" cy="74" r="10"/><circle cx="50" cy="12" r="10"/><circle cx="28" cy="18" r="9"/><circle cx="72" cy="18" r="9"/><circle cx="50" cy="92" r="9"/></g>
+ <circle cx="50" cy="54" r="28" fill="#f6c04f"/>
+ <circle cx="40" cy="48" r="4" fill="#111"/><circle cx="60" cy="48" r="4" fill="#111"/>
+ <path d="M43 60 L57 60 L50 68Z" fill="#5a2a0a"/>
+ <path d="M50 68 Q42 76 36 70 M50 68 Q58 76 64 70" stroke="#5a2a0a" stroke-width="3" fill="none" stroke-linecap="round"/>`},
+Bulldogs:{rim:"#e31937",band:"#014896",art:`
+ <path d="M16 26 L6 14 Q4 34 14 44Z M84 26 L94 14 Q96 34 86 44Z" fill="#b07a45"/>
+ <path d="M14 40 Q14 14 50 14 Q86 14 86 40 L88 66 Q86 92 50 94 Q14 92 12 66Z" fill="#d9a066"/>
+ <path d="M26 64 Q50 52 74 64 Q76 88 50 90 Q24 88 26 64Z" fill="#f3d6b0"/>
+ <circle cx="36" cy="42" r="5" fill="#111"/><circle cx="64" cy="42" r="5" fill="#111"/>
+ <path d="M30 34 L42 37 M70 34 L58 37" stroke="#5a3a1c" stroke-width="3.5" stroke-linecap="round"/>
+ <ellipse cx="50" cy="60" rx="9" ry="6" fill="#222"/>
+ <path d="M34 76 Q50 70 66 76" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>
+ <path d="M38 76 L40 70 L43 76Z M62 76 L60 70 L57 76Z" fill="#fff"/>
+ <path d="M30 94 L70 94 L66 100 L34 100Z" fill="#e31937"/>`},
+Power:{rim:"#000",band:"#008aab",art:`
+ <path d="M60 2 L22 56 L46 56 L34 98 L80 38 L54 38 L70 2Z" fill="#008aab" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M60 2 L48 20 L64 20 L70 2Z" fill="#fff" opacity=".55"/>`},
+Giants:{rim:"#4a4f55",band:"#f15c22",art:`
+ <path d="M22 50 Q20 30 34 28 Q36 16 48 18 Q52 10 62 14 Q74 12 76 26 Q86 30 82 48 L80 72 Q78 92 54 94 L40 94 Q24 92 22 72Z" fill="#f15c22"/>
+ <path d="M34 28 L36 50 M48 18 L50 48 M62 14 L64 48 M76 26 L76 50" stroke="#a63a10" stroke-width="3.5" stroke-linecap="round"/>
+ <path d="M22 58 Q34 52 44 58" stroke="#a63a10" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+ <rect x="32" y="86" width="40" height="14" rx="3" fill="#4a4f55"/>`},
+Swans:{rim:"#ed171f",band:"#ed171f",art:`
+ <path d="M8 70 Q20 96 52 94 Q86 94 94 70 Q80 76 64 72 Q58 60 60 44 Q62 28 72 24 Q80 22 82 30 L92 32 Q88 12 72 12 Q50 14 48 40 Q46 58 50 70 Q30 76 8 70Z" fill="#fff" stroke="#ed171f" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M82 28 L96 33 L84 36Z" fill="#ffb000" stroke="#c45a00" stroke-width="1.5" stroke-linejoin="round"/>
+ <circle cx="73" cy="22" r="3" fill="#111"/>
+ <path d="M22 80 Q40 74 52 82 M56 82 Q70 74 84 78" stroke="#ed171f" stroke-width="3" fill="none" stroke-linecap="round"/>`},
+
+Demons:{rim:"#0f1131",band:"#cc2031",art:`
+ <path d="M18 34 L8 4 L34 22Z M82 34 L92 4 L66 22Z" fill="#f2f2f2" stroke="#0f1131" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M18 40 Q18 16 50 16 Q82 16 82 40 L80 64 Q74 88 50 90 Q26 88 20 64Z" fill="#cc2031"/>
+ <path d="M28 40 L44 46 L42 50 Q34 50 30 44Z M72 40 L56 46 L58 50 Q66 50 70 44Z" fill="#ffd400" stroke="#0f1131" stroke-width="2"/>
+ <path d="M30 64 Q50 80 70 64 Q64 70 50 72 Q36 70 30 64Z" fill="#0f1131"/>
+ <path d="M38 67 L40 72 L43 68Z M62 67 L60 72 L57 68Z" fill="#fff"/>
+ <path d="M44 84 L50 98 L56 84Z" fill="#0f1131"/>`}
+};
+const SHIELD_D="M5 0H95Q100 0 100 5V70C100 94 74 107 50 115C26 107 0 94 0 70V5Q0 0 5 0Z";
+let SHN=0;function badgeSVG(club){const uid=++SHN;const m=MASCOT[club];if(!m)return"";
+ return `<svg viewBox="0 0 100 115" class="shsvg"><defs><clipPath id="c${uid}"><path d="${SHIELD_D}" transform="translate(8 7) scale(.84)"/></clipPath></defs>
+ <path d="${SHIELD_D}" fill="${m.rim}"/>
+ <g clip-path="url(#c${uid})"><rect width="100" height="115" fill="#fff"/><rect width="100" height="30" fill="${m.band}"/><rect y="30" width="100" height="2.5" fill="${m.rim}" opacity=".35"/>
+ <g transform="translate(17 33) scale(.66)">${m.art}</g></g></svg>`}
+
+const disc=id=>{const c=C(id);return `<span class="disc" title="${esc(clubName(c))}${id===CHAMP[view]?" · Premiers":""}">${badgeSVG(c.club)}${id===CHAMP[view]?TROPHY:""}</span>`};
 const fmtDate=s=>s?new Date(s).toLocaleDateString("en-AU",{day:"numeric",month:"short",year:"numeric"}):"";
 
 /* ---------- Supabase (shared league data, commissioner edits) ---------- */
