@@ -83,7 +83,7 @@ details.rnd[open] summary{margin-bottom:6px}
 .sel{font-size:14px;color:var(--ink);text-align:right}
 .sel.none{color:var(--mute)}
 .pick.traded .no{color:var(--hi)}
-.pick.hl{background:rgba(43,92,230,.18);border-radius:8px;box-shadow:inset 3px 0 0 var(--field)}
+.pick.hl{background:var(--tc,var(--field));border-radius:8px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}.pick.hl .no,.pick.hl .who,.pick.hl .via{color:#fff!important}.pick.hl .via{opacity:.85}
 .pick.now{outline:2px solid #fff;border-radius:8px}
 .pick.dim{opacity:.38}
 .rec{border:1px dashed var(--line);background:transparent;border-radius:8px;color:var(--mute);padding:4px 10px;cursor:pointer;font-size:13px}
@@ -214,6 +214,8 @@ const $=s=>document.querySelector(s),esc=s=>String(s==null?"":s).replace(/[&<>"]
 /* ---------- Model ---------- */
 const C=id=>D.coaches.find(c=>c.id===id)||{id,name:id,club:""};
 const CLUBFULL={Dockers:"Fremantle Dockers",Cats:"Geelong Cats",Bombers:"Essendon Bombers",Blues:"Carlton Blues",Lions:"Brisbane Lions",Bulldogs:"Western Bulldogs",Power:"Port Adelaide Power",Giants:"GWS Giants",Swans:"Sydney Swans",Demons:"Melbourne Demons"};
+const PRIME={Dockers:"#4b1d8f",Cats:"#1c3c63",Bombers:"#cc2031",Blues:"#13294b",Lions:"#7b003c",Bulldogs:"#014896",Power:"#008aab",Giants:"#f15c22",Swans:"#ed171f",Demons:"#1b2160"};
+const prime=id=>PRIME[C(id).club]||"#2b5ce6";
 const clubName=c=>CLUBFULL[c.club]||c.club;
 const YEARS=()=>Object.keys(D.years).sort();
 function owners(){
@@ -296,7 +298,7 @@ function vOrder(P){
     h+=`<details class="card rnd" data-r="${r}"${isOpen(r)?" open":""}><summary><h2>Round ${r}</h2><span class="peek${mine&&my.length?" mine":""}">${peek}</span><small>${(r-1)*n+1}–${r*n}</small><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>`;
     R.forEach(p=>{
       const t=p.owner!==p.orig,cls=["pick",t?"traded":"",mine&&p.owner===mine?"hl":"",mine&&p.owner!==mine?"dim":""].join(" ");
-      h+=`<div class="${cls}"><span class="no">${p.no}</span>${disc(p.owner)}<span class="who"><b>${esc(C(p.owner).name)}</b>${t?`<span class="via">via ${esc(C(p.orig).name)}</span>`:""}</span></div>`;
+      h+=`<div class="${cls}"${mine&&p.owner===mine?` style="--tc:${prime(mine)}"`:""}><span class="no">${p.no}</span>${disc(p.owner)}<span class="who"><b>${esc(C(p.owner).name)}</b>${t?`<span class="via">via ${esc(C(p.orig).name)}</span>`:""}</span></div>`;
     });
     h+=`</details>`;
   }
@@ -307,7 +309,7 @@ function vCoaches(P){
   const list=mine?[C(mine),...D.coaches.filter(c=>c.id!==mine)]:D.coaches;
   list.forEach(c=>{
     const has=P.filter(p=>p.owner===c.id),gone=P.filter(p=>p.orig===c.id&&p.owner!==c.id);
-    h+=`<section class="card coach"${c.id===mine?' style="border-color:var(--field)"':""}><div class="top">${disc(c.id)}<div><h2>${esc(c.name)}</h2><p>${esc(clubName(c))}${c.note?" · "+esc(c.note):""}</p></div><div class="n"><b>${has.length}</b><span>Picks</span></div></div><div class="chips">`;
+    h+=`<section class="card coach"${c.id===mine?` style="border-color:${prime(c.id)};box-shadow:inset 0 4px 0 ${prime(c.id)}"`:""}><div class="top">${disc(c.id)}<div><h2>${esc(c.name)}</h2><p>${esc(clubName(c))}${c.note?" · "+esc(c.note):""}</p></div><div class="n"><b>${has.length}</b><span>Picks</span></div></div><div class="chips">`;
     has.forEach(p=>{const tr=p.orig!==c.id;h+=`<span class="chip${tr?" in":""}" title="Round ${p.round}${tr?", from "+esc(C(p.orig).name):""}"><b>${p.no}</b><span>R${p.round}${tr?" "+esc(C(p.orig).name):""}</span></span>`});
     h+=`</div>`;
     const got=has.filter(p=>p.orig!==c.id);
