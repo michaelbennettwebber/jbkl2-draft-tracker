@@ -71,6 +71,10 @@ details.rnd summary small{font-size:13px;color:var(--mute)}
 details.rnd .chev{flex:none;color:var(--mute);transition:transform .2s}
 details.rnd[open] .chev{transform:rotate(180deg)}
 details.rnd[open] summary{margin-bottom:6px}
+.tlists{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.tlists h4{margin:0 0 4px;font:700 11px/1.2 Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.tlists ul{list-style:none;margin:0;padding:0;font-size:14px;line-height:1.6}
+.tlists b.out{color:var(--down)}.tlists b.in{color:var(--hi)}
 .yr{font:700 11px/1 Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding:8px 6px 4px}
 .pick .no{font:400 26px/1 "Bebas Neue";text-align:center;color:var(--mute)}
 .pick .who{line-height:1.2}
@@ -304,7 +308,8 @@ function vCoaches(P){
     h+=`<section class="card coach"${c.id===mine?' style="border-color:var(--field)"':""}><div class="top">${disc(c.id)}<div><h2>${esc(c.name)}</h2><p>${esc(c.club)}${c.note?" · "+esc(c.note):""}</p></div><div class="n"><b>${has.length}</b><span>Picks</span></div></div><div class="chips">`;
     has.forEach(p=>{const tr=p.orig!==c.id;h+=`<span class="chip${tr?" in":""}" title="Round ${p.round}${tr?", from "+esc(C(p.orig).name):""}"><b>${p.no}</b><span>R${p.round}${tr?" "+esc(C(p.orig).name):""}</span></span>`});
     h+=`</div>`;
-    if(gone.length)h+=`<p class="lost">Traded away: ${gone.map(p=>`<b>#${p.no}</b> (R${p.round}) to ${esc(C(p.owner).name)}`).join(", ")}</p>`;
+    const got=has.filter(p=>p.orig!==c.id);
+    if(gone.length||got.length)h+=`<div class="tlists">${gone.length?`<div><h4>Traded away</h4><ul>${gone.map(p=>`<li><b class="out">Pick ${p.no}</b> to ${esc(C(p.owner).name)}</li>`).join("")}</ul></div>`:""}${got.length?`<div><h4>Received</h4><ul>${got.map(p=>`<li><b class="in">Pick ${p.no}</b> from ${esc(C(p.orig).name)}</li>`).join("")}</ul></div>`:""}</div>`;
     h+=`</section>`;
   });
   return h+`</div>`;
