@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>JB Keeper League 2 · Draft Tracker</title>
-<meta name="theme-color" content="#2b5ce6">
+<meta name="theme-color" content="#2d5e3e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="JBKL2">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -17,7 +17,7 @@
 <style>
 :root{color-scheme:dark;
 --bg:#323233;--ink:#f2f2ef;--mute:#b4b5b1;--line:#4a4b4c;--soft:#3d3e3f;
---field:#2b5ce6;--fieldink:#fff;--hi:#7da2ff;--up:#3ee07f;--down:#ff7a6b}
+--field:#2d5e3e;--fieldink:#fff;--hi:#7fc48f;--up:#3ee07f;--down:#ff7a6b}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 html{overflow-x:hidden;overscroll-behavior-x:none;max-width:100%}
@@ -65,7 +65,7 @@ select{min-height:42px;border:1px solid var(--line);border-radius:10px;backgroun
 .seg button{min-height:36px;padding:0 14px;border-radius:18px;border:0;background:transparent;cursor:pointer;font-weight:600;font-size:14px;color:var(--mute)}
 .seg button[aria-pressed=true]{background:var(--field);color:#fff}
 .info{font-size:13px;color:var(--mute);margin:-6px 0 16px}
-#fab{position:fixed;right:22px;bottom:calc(22px + env(safe-area-inset-bottom));z-index:60;width:58px;height:58px;border-radius:50%;border:0;background:var(--bg);color:var(--field);border:1px solid rgba(255,255,255,.14);display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#fab{position:fixed;right:22px;bottom:calc(22px + env(safe-area-inset-bottom));z-index:60;width:58px;height:58px;border-radius:50%;border:0;background:var(--bg);color:var(--hi);border:1px solid rgba(255,255,255,.14);display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 #fab:hover{filter:brightness(1.1)}
 .badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ffcf5a;color:#111;font-size:11px;font-weight:800;margin-left:4px}
 .card.pend{border-color:#ffcf5a;border-style:dashed}
@@ -162,7 +162,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-bet
 @media (max-width:600px){
  nav{position:fixed;top:auto;left:16px;right:16px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:50;background:rgba(28,28,30,.82);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border:1px solid rgba(255,255,255,.14);border-radius:999px;box-shadow:0 8px 28px rgba(0,0,0,.5);transition:width .25s ease}
  nav .wrap{padding:4px;gap:2px;max-width:none}
- nav .tab{flex:1 1 0;min-height:38px;border:0;border-radius:999px;color:var(--field);font-size:19px;transition:min-height .25s ease}
+ nav .tab{flex:1 1 0;min-height:38px;border:0;border-radius:999px;color:var(--hi);font-size:19px;transition:min-height .25s ease}
  nav{left:16px;right:auto;width:min(220px,calc(100vw - 96px))}
  nav .wrap{padding:3px}
  nav.mini{left:16px;width:min(170px,calc(100vw - 96px))}
@@ -234,7 +234,7 @@ const $=s=>document.querySelector(s),esc=s=>String(s==null?"":s).replace(/[&<>"]
 const C=id=>D.coaches.find(c=>c.id===id)||{id,name:id,club:""};
 const CLUBFULL={Dockers:"Fremantle Dockers",Cats:"Geelong Cats",Bombers:"Essendon Bombers",Blues:"Carlton Blues",Lions:"Brisbane Lions",Bulldogs:"Western Bulldogs",Power:"Port Adelaide Power",Giants:"GWS Giants",Swans:"Sydney Swans",Demons:"Melbourne Demons"};
 const PRIME={Dockers:"#4b1d8f",Cats:"#1c3c63",Bombers:"#cc2031",Blues:"#13294b",Lions:"#7b003c",Bulldogs:"#014896",Power:"#008aab",Giants:"#f15c22",Swans:"#ed171f",Demons:"#1b2160"};
-const prime=id=>PRIME[C(id).club]||"#2b5ce6";
+const prime=id=>PRIME[C(id).club]||"#2d5e3e";
 const clubName=c=>CLUBFULL[c.club]||c.club;
 const YEARS=()=>Object.keys(D.years).sort();
 function owners(){
