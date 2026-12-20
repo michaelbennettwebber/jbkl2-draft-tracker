@@ -460,7 +460,7 @@ function open(html,onSubmit){dlg.innerHTML=`<form method="dialog">${html}<p clas
   f.onsubmit=async e=>{e.preventDefault();const m=$("#dmsg");m.className="msg";const btn=f.querySelector("[type=submit]");btn.disabled=true;try{await onSubmit(f,m)}catch(err){m.textContent=err.message}btn.disabled=false;f.dispatchEvent(new Event("change"))};
   return f}
 function signInDlg(){
-  open(`<h2>Admin sign in</h2><p style="margin:0 0 14px;color:var(--mute);font-size:14px">Everyone can view the tracker. Sign in to log trades and draft picks. Use your webdogsplanner login.</p>
+  open(`<h2>Admin sign in</h2><p style="margin:0 0 14px;color:var(--mute);font-size:14px">Everyone can view the tracker. Admins only: sign in to approve trades and update the ladder.</p>
   <label class="fld">Username<input name="u" autocomplete="username" required></label><label class="fld">Password<input name="p" type="password" autocomplete="current-password" required></label>
   <div class="acts"><button class="btn" data-close>Cancel</button><button class="btn solid" type="submit">Sign in</button></div>`,async f=>{
     let u=f.u.value.trim().toLowerCase();if(!u.includes("@"))u+="@drsctracker.com";
