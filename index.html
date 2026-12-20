@@ -292,7 +292,7 @@ function vOrder(P){
   let h=`<div class="bar" style="margin:-6px 0 12px"><button class="link" id="expAll">Expand all</button><button class="link" id="colAll">Collapse all</button></div><div class="grid">`;
   for(let r=1;r<=D.rounds;r++){
     const R=P.filter(p=>p.round===r),tr=R.filter(p=>p.owner!==p.orig).length,my=mine?R.filter(p=>p.owner===mine).map(p=>"#"+p.no):[];
-    const peek=mine?(my.length?`${esc(C(mine).name)}: ${my.join(", ")}`:`${esc(C(mine).name)}: none`):(tr?`${tr} traded`:"");
+    const peek=mine?(my.length?`${esc(C(mine).name)}: ${my.join(", ")}`:`${esc(C(mine).name)}: none`):"";
     h+=`<details class="card rnd" data-r="${r}"${isOpen(r)?" open":""}><summary><h2>Round ${r}</h2><span class="peek${mine&&my.length?" mine":""}">${peek}</span><small>${(r-1)*n+1}–${r*n}</small><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>`;
     R.forEach(p=>{
       const t=p.owner!==p.orig,cls=["pick",t?"traded":"",mine&&p.owner===mine?"hl":"",mine&&p.owner!==mine?"dim":""].join(" ");
