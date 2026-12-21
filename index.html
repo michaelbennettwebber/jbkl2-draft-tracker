@@ -208,6 +208,12 @@ details.rnd summary small,.info,.tmeta{color:var(--sec)}
  .coach .top h2{font-size:21px}
  .coach .top .n b{font-size:36px}
 }
+
+/* all picks on one row */
+.chips{flex-wrap:nowrap;gap:4px}
+.chip{flex:1 1 0;min-width:0;max-width:56px;padding:3px 0 4px}
+.chip b{font-size:clamp(14px,4.6vw,19px)}
+@media (max-width:600px){.chips{gap:3px}.chip{border-radius:6px}}
 </style>
 </head>
 <body>
@@ -440,7 +446,7 @@ function vCoaches(P){
   list.forEach(c=>{
     const has=P.filter(p=>p.owner===c.id),gone=P.filter(p=>p.orig===c.id&&p.owner!==c.id);
     h+=`<section class="card coach"${c.id===mine?` style="border-color:${prime(c.id)};box-shadow:inset 0 4px 0 ${prime(c.id)}"`:""}><div class="top">${disc(c.id)}<div><h2>${esc(c.name)}</h2><p>${esc(clubName(c))}${c.note?" · "+esc(c.note):""}</p></div><div class="n"><b>${has.length}</b><span>Picks</span></div></div><div class="chips">`;
-    has.forEach(p=>{const tr=p.orig!==c.id;h+=`<span class="chip${tr?" in":""}" title="Round ${p.round}${tr?", from "+esc(C(p.orig).name):""}"><b>${p.no}</b><span>R${p.round}${tr?" "+esc(C(p.orig).name):""}</span></span>`});
+    has.forEach(p=>{const tr=p.orig!==c.id;h+=`<span class="chip${tr?" in":""}" title="Round ${p.round}${tr?", from "+esc(C(p.orig).name):""}"><b>${p.no}</b><span>R${p.round}</span></span>`});
     h+=`</div>`;
     const got=has.filter(p=>p.orig!==c.id);
     if(gone.length||got.length)h+=`<div class="tlists">${gone.length?`<div><h4>Traded away</h4><ul>${gone.map(p=>`<li><b class="out">Pick ${p.no}</b> to ${esc(C(p.owner).name)}</li>`).join("")}</ul></div>`:""}${got.length?`<div><h4>Received</h4><ul>${got.map(p=>`<li><b class="in">Pick ${p.no}</b> from ${esc(C(p.orig).name)}</li>`).join("")}</ul></div>`:""}</div>`;
