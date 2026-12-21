@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;
---bg:#323233;--ink:#f2f2ef;--mute:#b4b5b1;--line:#4a4b4c;--soft:#3d3e3f;
+--bg:#323233;--ink:#f2f2ef;--mute:#a9aaa6;--line:#4f5052;--soft:#3b3c3d;--sec:#8e8f8b;--edge:rgba(255,255,255,.09);
 --field:#2d5e3e;--fieldink:#fff;--hi:#7fc48f;--up:#3ee07f;--down:#ff7a6b}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -172,11 +172,47 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-bet
  #toast{bottom:calc(80px + env(safe-area-inset-bottom))!important}
 }
 @media (max-width:380px){h1{font-size:26px!important}.a2hs{font-size:10.5px!important;padding:0 8px!important}}
+
+/* ---- design refresh ---- */
+.card{border-color:var(--edge);border-top:1px solid rgba(255,255,255,.16)}
+.subh{margin-bottom:10px}
+.subh h2{display:none}
+.seg{padding:2px;border-color:var(--edge)}
+.seg button{min-height:30px;font-size:13px;padding:0 12px}
+.filt{display:flex;align-items:center;gap:8px;margin:0 0 14px;font-size:12.5px;color:var(--sec)}
+.filt select{color:var(--ink);min-height:32px;font-size:13px;border-radius:8px;padding:0 8px;border-color:var(--edge);background:var(--soft)}
+.filt .disc{width:22px}
+.filt .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.coach{padding:12px 14px}
+.coach .top{gap:12px;margin-bottom:8px}
+.coach .top .disc{width:52px}
+.coach .top h2{font-size:22px;line-height:1}
+.coach .top p{font-size:12px;color:var(--sec);margin-top:2px}
+.coach .top .n b{font-size:42px;color:var(--hi);line-height:.9}
+.coach .top .n span{display:block;margin-top:2px}
+.coach .top .n span{font-size:10px;color:var(--sec)}
+.chips{gap:5px}
+.chip{min-width:42px;padding:3px 6px 4px;border-radius:8px;border-color:var(--edge);background:rgba(0,0,0,.14)}
+.chip b{font-size:19px}
+.chip span{font-size:9px;font-weight:600;color:var(--sec);letter-spacing:.02em}
+.chip.in{border-color:rgba(62,224,127,.55)}
+.tlists{border-top-color:var(--edge);margin-top:10px;padding-top:8px}
+.tlists h4{color:var(--sec)}
+.tlists ul{font-size:13px}
+details.rnd summary small,.info,.tmeta{color:var(--sec)}
+.pick{border-top-color:var(--edge)}
+@media (max-width:600px){
+ main{padding-bottom:110px}
+ .coach{padding:10px 12px}
+ .coach .top .disc{width:46px}
+ .coach .top h2{font-size:21px}
+ .coach .top .n b{font-size:36px}
+}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-  <div><div class="kick">Draft Tracker</div><h1>JB Keeper League 2</h1></div>
+  <div><div class="kick" id="kick">Draft Tracker</div><h1>JB Keeper League 2</h1></div>
   <div class="figs" id="figs"></div>
   <button id="a2hs" class="a2hs" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 8v6M9 11h6"/></svg>Add to Home Screen</button>
 </div></header>
@@ -373,11 +409,11 @@ function header(P){
   $("#figs").innerHTML=h;
 }
 function coachSelect(){
-  return `<span style="display:inline-flex;gap:8px;align-items:center"><label for="me" style="font-size:13px;color:var(--mute)">Highlight</label><select id="me"><option value="">Nobody</option>${D.coaches.map(c=>`<option value="${c.id}"${c.id===mine?" selected":""}>${esc(c.name)}</option>`).join("")}</select></span>`;
+  return `<div class="filt"><label for="me">Highlight</label>${mine?disc(mine):""}<select id="me"><option value="">Nobody</option>${D.coaches.map(c=>`<option value="${c.id}"${c.id===mine?" selected":""}>${esc(c.name)}</option>`).join("")}</select></div>`;
 }
 function vYear(y,P){
   const Y=D.years[y],adm=S.admin();
-  let h=`<div class="subh"><h2>${y} Draft</h2><div class="seg" role="group"><button data-sub="order" aria-pressed="${sub==="order"}">Draft order</button><button data-sub="coaches" aria-pressed="${sub==="coaches"}">Picks by coach</button><button data-sub="trades" aria-pressed="${sub==="trades"}">Trades${REQ.filter(r=>r.year===y).length?` <span class="badge">${REQ.filter(r=>r.year===y).length}</span>`:""}</button></div>${sub==="trades"?(adm?`<button class="btn solid" id="newT">+ New trade</button>`:""):coachSelect()+(adm&&Y.provisional?`<button class="btn" id="setOrd">Update ladder</button>`:"")}</div>`;
+  let h=`<div class="subh"><h2>${y} Draft</h2><div class="seg" role="group"><button data-sub="order" aria-pressed="${sub==="order"}">Draft Order</button><button data-sub="coaches" aria-pressed="${sub==="coaches"}">Coach Picks</button><button data-sub="trades" aria-pressed="${sub==="trades"}">Trades${REQ.filter(r=>r.year===y).length?` <span class="badge">${REQ.filter(r=>r.year===y).length}</span>`:""}</button></div>${sub==="trades"?(adm?`<button class="btn solid" id="newT">+ New trade</button>`:""):(adm&&Y.provisional?`<button class="btn" id="setOrd" style="min-height:32px;font-size:13px">Update ladder</button>`:"")}</div>`+(sub==="trades"?"":coachSelect());
   if(sub==="trades")return h+vTrades(y);
   return h+(sub==="order"?vOrder(P):vCoaches(P));
 }
@@ -426,6 +462,7 @@ function vTrades(y){
   return h;
 }
 function render(){
+  {const k=document.getElementById('kick');if(k)k.textContent=view+' Draft'}
   const P=picks(view);header(P);
   document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===view));
   let h="";
